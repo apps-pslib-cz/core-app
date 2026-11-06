@@ -178,3 +178,16 @@ Oprava: neopraveno. Návrh: v `docs/deployment.md` uvést minimální verzi npm
 (11), nebo lockfile znovu vygenerovat s npm 10 a ověřit `npm ci` v obou verzích.
 Stav: core-app [ ] · projects-v1-app [?] · internship-v5-app [?] · evaluation-v1-app [ ]
 `evaluation-v1-app` (2026-11-04): ověřeno na kopii `package.json` + lockfilu - npm 10.9.9 `npm ci --dry-run` → `Missing: typescript@5.9.3`, npm 11.21.1 projde. Příčina: nepovinná peer závislost `tsconfck` (pod `vite-tsconfig-paths`) na `typescript ^5`, appka má `typescript` 6. `docs/deployment.md` tu předepisuje jen Node LTS v20+ (s npm 10).
+
+### S-37 Přenos anglického `AGENTS.md` do odvozených repozitářů (2026-11-06)
+Popis: šablona přepsala `AGENTS.md` do angličtiny (D-15) a převzala pracovní postup
+(příkazy, `task-executor`, `Model:`, `PROJECT.md`). Odvozené repozitáře s vlastním
+`AGENTS.md` zůstávají na české verzi a nevidí nové sekce (Entry workflows, Model tiers,
+Consent and evidence), takže příkazy `/work-task` a `/plan-increment` se na nich neopírají
+o pravidla třídy a souhlasu.
+Místo: `AGENTS.md` odvozených repozitářů (sekce „Pracovní postup“ / „Omezení“).
+Oprava (`projects-v1-app`, T-57, 2026-11-06): `AGENTS.md` přeložen se stejnou strukturou,
+projektové části zachovány; převzaty `.claude/commands/`, `.claude/agents/task-executor.md`,
+`.github/prompts/`, `AGENT-NOTES.md` a `PROJECT.md` (fáze `realizace` jako předpoklad);
+rozhodnutí D-23 v tom repozitáři. Ověřeno `tsc`, `vitest` 491/491, testy hooků 15/15.
+Stav: core-app [x] · projects-v1-app [x] · internship-v5-app [ ] · evaluation-v1-app [ ]
