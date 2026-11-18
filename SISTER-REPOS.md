@@ -33,7 +33,7 @@ Stav: core-app [ ] · projects-v1-app [ ] · internship-v5-app [ ] · evaluation
 poznámka k opravě v každém repozitáři (datum, jak, čím ověřeno).
 Záznam se smaže, až jsou všechna políčka `[x]` nebo `[-]` - historie
 zůstane v gitu. Čísla `S-N` se nepřidělují znovu; nový záznam dostane
-číslo o jedna vyšší než nejvyšší dosud použité (zatím S-36).
+číslo o jedna vyšší než nejvyšší dosud použité (zatím S-41).
 
 Záznamy uzavřené před přesunem evidence sem (S-1 až S-29, na které
 odkazují komentáře v kódu odvozených appek) jsou v historii gitu
@@ -97,6 +97,14 @@ zakáže `next/link` jinde, `src/hooks/useLocalizedRouter.ts` pro `push` /
 `replace`. Unit `tests/unit/localizedHref.test.ts`, e2e
 `tests/e2e/localized-links.spec.ts` - bez opravy selže.
 Stav: core-app [ ] · projects-v1-app [ ] · internship-v5-app [?] · evaluation-v1-app [x]
+`projects-v1-app` (2026-11-18): rozsah ověřen přímo, ne jen odhadnut -
+48 souborů s `next/link`, 43 volání `router.push`/`replace` s cestou bez
+`localizedHref`/jazyka. Moc velké na "rutinní" opravu v rámci jiného
+úkolu (T-60) - navrženo jako vlastní naplánovaný přírůstek (stejný vzor
+jako tady: `LocalizedLink` + `useLocalizedRouter` + ESLint
+`no-restricted-imports` na `next/link`). `src/components/projects/ProjectObjectives.tsx`
+už `localizedHref` používá (T-59, ad-hoc, než tenhle záznam existoval) -
+při systematické opravě nekolidovat, jen přejít na stejný vzor.
 
 ### S-32 Log stavů úkolů nepozná úkoly pod nadpisem 3. úrovně ani `T-6a` (2026-11-03)
 Popis: `scripts/log-task-status.mjs` bral jako úkol jen `## T-<číslo>`.
@@ -114,9 +122,11 @@ v řádcích `LOGS.md`. Zpětně kompatibilní. Test `reads tasks under stage
 headings and IDs with a letter suffix` v `tests/unit/taskStatusLog.test.ts`,
 s původním skriptem selže. `npx vitest run` 50/50, tsc, skript na vlastním
 `TASKS.md` bez zápisu.
-Stav: core-app [x] · projects-v1-app [ ] · internship-v5-app [?] · evaluation-v1-app [x]
-`projects-v1-app`: převzít nový skript a test 1:1 (formát `TASKS.md` tam
-funguje i se starým, jde jen o shodu se šablonou).
+Stav: core-app [x] · projects-v1-app [x] · internship-v5-app [?] · evaluation-v1-app [x]
+Opraveno v `projects-v1-app` - zjištěno 2026-11-18, že už hotovo dřív
+(commit `9e5e09b`, "sync task status log with core-app and merge LOGS.md
+as union") - skript i test byly 1:1 shodné se šablonou ještě předtím, než
+jsem se na to podíval; jen zápis sem chyběl.
 
 ### S-33 Pravidla agenta bez vynucení (2026-11-04)
 Popis: `AGENTS.md` zakazuje commit do hlavní větve, čtení `.env` a ruční
@@ -130,7 +140,9 @@ Oprava (`core-app`, T-3, 2026-11-04): `permissions` (deny/ask) a hook
 `tests/unit/guardMainBranch.test.ts` (ověřeno mutací), D-12. Jen Claude Code;
 Copilot a Codex viz IDEA-004. Pravidla `permissions` ještě nejsou ověřena
 v běžícím Claude Code (AC-13).
-Stav: core-app [x] · projects-v1-app [?] · internship-v5-app [?] · evaluation-v1-app [?]
+Stav: core-app [x] · projects-v1-app [x] · internship-v5-app [?] · evaluation-v1-app [x]
+- evaluation-v1-app (2026-11-17, T-87): ověřeno - `.claude/settings.json` má `deny`/`ask` a hook `guard-main-branch` (D-31), test `tests/unit/guardMainBranch.test.ts`.
+- projects-v1-app (2026-11-18): ověřeno - `.claude/settings.json` má `PreToolUse` hook na `scripts/guard-main-branch.mjs`, test `tests/unit/guardMainBranch.test.ts` existuje (součást T-56/T-57 sync z core-app, předchází tomuhle zápisu).
 
 ### S-34 Třídy rizika chybí v `AGENTS.md` (2026-11-04)
 Popis: Třídy A-D (metodika, kapitola 6) byly jen v `CONVENTIONS.md` a
@@ -143,7 +155,9 @@ Místo: `AGENTS.md`, `.agents/skills/agentic-engineering/SKILL.md`,
 Oprava (`core-app`, T-3, 2026-11-04): sekce „Třída rizika“ v `AGENTS.md`,
 věta ve skillu (zrcadlo přes `npm run agent:skills:sync`), opravený odkaz
 v `CONVENTIONS.md`, test v `tests/unit/agentDocs.test.ts` (ověřeno mutací).
-Stav: core-app [x] · projects-v1-app [?] · internship-v5-app [?] · evaluation-v1-app [?]
+Stav: core-app [x] · projects-v1-app [x] · internship-v5-app [?] · evaluation-v1-app [x]
+- evaluation-v1-app (2026-11-17, T-87): ověřeno - sekce „Risk class“ v `AGENTS.md`, věta ve skillu `agentic-engineering`.
+- projects-v1-app (2026-11-18): ověřeno - sekce „Risk class“ v `AGENTS.md` (T-56/T-57 sync z core-app, předchází tomuhle zápisu).
 
 ### S-35 Autorizace API bez testů (2026-11-04)
 Popis: V `tests/unit` nebyl žádný test `RoleChecker`, `requireAuthentication`
@@ -155,7 +169,9 @@ Oprava (`core-app`, T-3, 2026-11-04): `tests/unit/apiAuthorization.test.ts`
 (24 testů; mutacemi ověřeno odstranění kontroly vlastního profilu, role u
 DELETE, `requireRole` i zákazu přidělení `admin`). Je to vzor: odvozený
 repozitář přidá stejné případy pro vlastní routy. Živé ověření `curl` zbývá.
-Stav: core-app [x] · projects-v1-app [?] · internship-v5-app [?] · evaluation-v1-app [?]
+Stav: core-app [x] · projects-v1-app [ ] · internship-v5-app [?] · evaluation-v1-app [x]
+- evaluation-v1-app (2026-11-17, T-87): `tests/unit/apiAuthorization.test.ts` převzat ze šablony a přizpůsoben rolím `admin ⊇ management ⊇ user` (bez rout `sync-active`/`sync-avatars`, které appka nemá); všechny případy prošly bez úpravy rout.
+- projects-v1-app (2026-11-18): potvrzeno - `tests/unit/apiAuthorization.test.ts` neexistuje. Nepřeneseno v rámci T-60 (moc velké na "rutinní" dávku vedle ostatních nálezů) - appka má navíc trojrolový model (`admin`/`evaluator`/`author`/`inviter` jako boolean pole, ne `roles: string[]`), takže převzetí vyžaduje víc přepisu než u `evaluation-v1-app`, ne jen 1:1 kopii. Navrženo jako samostatný úkol.
 
 ### S-36 `npm ci` selže s npm 10 (2026-11-04)
 Popis: `package-lock.json` (lockfileVersion 3) projde `npm ci` s npm 11, ale
@@ -167,7 +183,9 @@ Místo: `package-lock.json`, `docs/deployment.md` - `core-app`; odvozené
 repozitáře ze stejné šablony (neověřeno).
 Oprava: neopraveno. Návrh: v `docs/deployment.md` uvést minimální verzi npm
 (11), nebo lockfile znovu vygenerovat s npm 10 a ověřit `npm ci` v obou verzích.
-Stav: core-app [ ] · projects-v1-app [?] · internship-v5-app [?] · evaluation-v1-app [?]
+Stav: core-app [ ] · projects-v1-app [?] · internship-v5-app [?] · evaluation-v1-app [x]
+- evaluation-v1-app (2026-11-17): npm na produkčním serveru aktualizované (sdělil uživatel); `docs/deployment.md` beze změny.
+- projects-v1-app (2026-11-18): stejný vzor potvrzen - `docs/deployment.md:201` taky `npm ci --omit=dev`, lokálně npm 11.13.0 (neprokazuje verzi na `prace.pslib.cz`). Neopraveno, stejný důvod jako tady - verze na produkčním serveru neznámá odsud.
 
 ### S-36 Schéma uživatele přijme libovolný název role (2026-11-05)
 Popis: `RolesSchema` je `z.array(z.string())`, takže `POST`/`PATCH`
@@ -181,4 +199,160 @@ a `internship-v5-app`; ostatní neověřeno.
 Oprava: neopraveno. Návrh: `z.array(z.enum(APP_ROLES))` - přidání role do
 `APP_ROLES` schéma rozšíří samo, takže důvod komentáře („aby nová role
 nevyžadovala úpravu schématu“) zůstane splněný.
-Stav: core-app [ ] · projects-v1-app [?] · internship-v5-app [ ] · evaluation-v1-app [?]
+Stav: core-app [ ] · projects-v1-app [-] · internship-v5-app [ ] · evaluation-v1-app [x]
+- evaluation-v1-app (2026-11-17, T-87): `RolesSchema` i `roles` v `UpdateUserSchema` = `z.array(z.enum(APP_ROLES))` (`src/types/validation/users.ts`); test `S-36b` v `tests/unit/apiAuthorization.test.ts`. Pozor: týkalo se i `UpdateUserSchema`, ne jen `CreateUserSchema`.
+- projects-v1-app (2026-11-18): netýká se - role jsou boolean pole na `User` (`admin`/`evaluator`/`author`/`inviter`, `prisma/schema.prisma:66-67`), ne `roles: string[]` validované Zodem. Žádný `RolesSchema` tohoto tvaru v appce neexistuje.
+
+### S-37 `withAuth` vrací nepřihlášenému 500 místo 401 (2026-11-12)
+Popis: `authenticateApiRequest` nepřihlášenému nevrací výsledek se stavem
+401, ale vyhodí `Unauthorized(...)`. `withAuth` (`src/hocs/withAuth.ts`)
+výjimku nezachytí, takže Next.js vrátí `500`. Ověřeno v
+`internship-v5-app`: `curl` bez přihlášení na `GET /api/v1/me/settings`
+vrátí `500`, ostatní routy s `requireAuthentication` + `handleError` `401`.
+Místo: `src/hocs/withAuth.ts` (jediné použití `src/app/api/v1/me/settings/route.ts`)
+- `core-app` a `internship-v5-app` (soubor shodný); ostatní neověřeno.
+Oprava: neopraveno. Návrh: `/api/v1/me/settings` přepsat na vzor
+`requireAuthentication` + `try`/`catch` + `handleError` (skill
+`nextjs-api-route-conventions`) a `withAuth` odstranit, nebo v `withAuth`
+obalit volání `try`/`catch` s `handleError`.
+Navíc: `PATCH /api/v1/me/settings` dovolí každému přihlášenému vypnout si
+`allowAutoUpdate`; pak se mu při přihlášení přestanou synchronizovat role
+z OAuth (`syncUserProfile` v `src/libs/auth.ts`) a odebranou roli (např.
+`admin`) si ponechá. Návrh: `allowAutoUpdate` měnit jen adminem
+(`PUT /api/v1/users/{id}`), `PATCH` na `/me/settings` odstranit.
+Stav: core-app [ ] · projects-v1-app [x] (jiná oprava) · internship-v5-app [x] · evaluation-v1-app [x]
+- internship-v5-app (2026-11-12, T-52, D-34): `/me/settings` jen `GET` se vzorem
+  `requireAuthentication` + `handleError`, `PATCH` a `withAuth` odstraněny; test
+  `tests/unit/meSettingsApi.test.ts`, živě `GET` bez přihlášení `401`, `PATCH` `405`.
+- evaluation-v1-app (2026-11-17, T-87): totéž - `/me/settings` jen `GET`, `withAuth` smazán; test `S-37` v `tests/unit/apiAuthorization.test.ts`, e2e `tests/e2e/users.spec.ts` (`PATCH` 405, bez přihlášení 401). `PATCH` tu volal jen e2e test, UI ne.
+- projects-v1-app (T-60, 2026-11-18): 500→401 půlka byla opravena dřív,
+  mimo tenhle nález (commit `ce2e34c`, "add push notification preferences")
+  - `withAuth` dnes `try`/`catch` + `handleError`, stejně jako `evaluation-v1-app`'s
+  verze, ale `withAuth` samo zůstalo (na rozdíl od sesterských oprav; druhá
+  appka tenhle HOC používá i pro `GET /api/v1/me/push-subscriptions`, jeho
+  úplné odstranění by bylo o dost větší zásah). Druhá půlka (`allowAutoUpdate`
+  self-service) opravena teď: `PATCH /api/v1/me/settings` ho už nepřijímá
+  (`src/app/api/v1/me/settings/route.ts`) - appka na rozdíl od sester tenhle
+  endpoint potřebuje dál pro skutečné self-service pole (`notifyByEmail`/
+  `notifyByTeams`/`notifyByPush`/`sendActionNotifications`, `SettingsDrawer.tsx`
+  z dřívějšího T-43), takže celý `PATCH` není kam zrušit. `allowAutoUpdate`
+  zůstává měnitelné adminem přes `PUT /api/v1/users/[id]`. `tsc`/`vitest`
+  (503/503)/`eslint` čisté. Živě neověřeno (401 scénář) - `next dev` v téhle
+  relaci narazil na vestavěný bezpečnostní upgrade-reminder Next.js 16.4.2
+  a zůstal viset v neinteraktivním pozadí bez TTY, ukončeno bez obnovení
+  ověření.
+
+### S-38 Kartový layout detailu (`DetailPageLayout`) jen v jedné appce (2026-11-15)
+Popis: Není chyba, ale sdílená součást mimo šablonu. `projects-v1-app` má
+`DetailPageLayout` (karty v mřížce na desktopu, záložky na mobilu) a
+`ResponsiveStackedSections`; `internship-v5-app` ho přebírá kopií pro detail
+firmy (D-49, T-66). Každá další kopie se bude rozcházet.
+Místo: `../projects-v1-app/src/components/layouts/DetailPageLayout.tsx`,
+`ResponsiveStackedSections.tsx`; kopie v `internship-v5-app`
+`src/components/layouts/DetailPageLayout.tsx` (T-66).
+Drobná chyba v `DetailPageLayout`: `padding` se skládá jako
+`${theme.spacing[containerPy]}px` - pro `"md"` vznikne neplatné CSS
+(`calc(...)px`) a odsazení se ignoruje; `internship-v5-app` předává
+`containerPy={0}`. Při přesunu opravit (spacing bez `px`).
+Oprava: návrh - přesunout obě komponenty do `core-app`
+(`src/components/layouts/`) a v odvozených appkách kopii nahradit verzí
+ze šablony.
+Stav: core-app [ ] · projects-v1-app [-] · internship-v5-app [ ] · evaluation-v1-app [-]
+
+### S-39 PDF dokumentu z prohlížeče ztrácí styly šablony a má světlý text (2026-11-16)
+Popis: `DocumentDownloader` předává `html2pdf.js` celé HTML dokumentu
+jako text. Knihovna ho sanitizuje DOMPurify, který vrací jen obsah
+`<body>` - `<style>` z `<head>` šablony zmizí (písmo, velikosti, tabulky)
+a text zdědí písmo a barvu appky; v tmavém motivu je v PDF světlý text.
+Ověřeno v `internship-v5-app` (T-75): uživatel „v pdf je písmo nějak
+světlé“; test s DOMPurify 3.4.18 potvrdil, že styly z hlavičky zmizí.
+Místo: `../projects-v1-app/src/components/documents/DocumentDownloader.tsx`
+(`buildPdfSafeHtml` + `dangerouslySetInnerHTML` do skrytého prvku a
+`html2pdf().from(element)`; `buildPdfSafeHtml` vkládá styly do `</head>`,
+které se v `innerHTML` prvku stejně neuplatní) - `core-app` a
+`evaluation-v1-app` šablony dokumentů nemají.
+Oprava (`internship-v5-app`, T-75, commit `3e00efb`): `src/components/documents/pdfSource.ts`
+přesune `<style>` do těla a obalí obsah prvkem s `color:#000000;background:#ffffff`
+(styl až uvnitř obalu, jinak ho parser přesune do `<head>`); test
+`tests/unit/pdfSource.test.ts`. Pozn.: projects navíc vkládá hodnoty
+s `noEscape: true` - v5 escapuje (D-56), viz S-40.
+Stav: core-app [-] · projects-v1-app [x] (jiná příčina) · internship-v5-app [x] · evaluation-v1-app [-]
+- internship-v5-app (2026-11-16, T-75): opraveno výše (commity `3e00efb`, `0f5fd2f`); v prohlížeči potvrdil uživatel („teď je to tmavé“).
+- projects-v1-app (T-60, 2026-11-18): popsaná příčina (DOMPurify zahodí
+  `<head>`) se tu přímo nereplikovala - ověřeno čtením `html2pdf.js`'s
+  zdrojáku (`node_modules/html2pdf.js/dist/html2pdf.js`, `Worker.prototype.from`):
+  DOMPurify sanitizaci dělá jen větev `case "string"`, appka ale volá
+  `.from(element)` (DOM uzel přes `contentRef`), což jde do `case "element"`
+  beze sanitizace. Při čtení kódu se ale našla příbuzná, reálná chyba mimo
+  původní hlášení: `buildPdfSafeHtml`'s vlastní bezpečnostní styl (i styl
+  šablony dokumentu) má holé selektory `html, body` - `<style>` element
+  platí pro celý dokument bez ohledu na to, kam je v DOM zavěšený, takže
+  by `html, body {background:#fff !important}` krátce přebarvilo
+  skutečnou stránku appky (i tmavý motiv), ne jen skrytý `.pdfRenderRoot`
+  obsah, po dobu generování PDF. Oprava: `pdfSourceHtml`/`scopeRootSelectors`
+  (`src/components/documents/pdfSource.ts`) přenesené z `internship-v5-app`
+  beze změny mechanismu, jen `buildPdfSafeHtml` nahrazeno - scopuje `html`/
+  `body` na `.pdf-document` stejně jako tam. Test `tests/unit/pdfSource.test.ts`
+  (bez DOMPurify assertions z originálu - tady se nepoužívá). `tsc`/`vitest`
+  (503/503, 4 nové testy)/`eslint`/`next build` čisté. Skutečné vygenerování
+  PDF v prohlížeči (potvrzení, že výsledný vzhled odpovídá) neověřeno -
+  vyžaduje reálný projekt + session, `next dev` v týhle relaci navíc
+  narazil na bezpečnostní upgrade-reminder (viz S-37 pozn.).
+
+### S-40 Editor šablon dokumentů z `internship-v5-app` převzít do `projects-v1-app` (2026-11-16)
+Popis: Není chyba, ale vylepšení, které uživatel chce převzít („tvůj
+způsob editace šablon je hezčí, převezmeme ho i tam“). `internship-v5-app`
+převzal šablony z projects a upravil je:
+- katalog proměnných jako jediný zdroj (`src/libs/document-templating/catalog.ts`):
+  nabídka ke vložení v editoru podle druhu dokumentu, vzorová data pro náhled,
+  generovaná dokumentace `docs/templates.md` (test hlídá shodu);
+- kontrola šablony nad stromem Handlebars (`analysis.ts`): chyba syntaxe s řádkem,
+  varování u neznámé proměnné, `{{{ }}}` u obyčejné hodnoty a `{{ }}` u
+  formátovaného textu; běží i v prohlížeči během psaní (bez `sanitize-html`
+  v klientském balíku) a na serveru při uložení (`400` s řádkem);
+- vykreslení s escapováním hodnot, sanitizací formátovaného textu a celého
+  dokumentu, jen známé pomocné funkce (`knownHelpersOnly`), vlastní instance
+  Handlebars (`TemplateEngine.ts`, D-56) - projects má `noEscape: true`;
+- formulář na vlastní stránce s náhledem nad vzorovými daty v rámci `sandbox`,
+  tisk přes skrytý rámec (bez vyskakovacího okna), HTML a PDF
+  (`src/components/forms/DocumentTemplateForm.tsx`,
+  `src/components/documents/DocumentDownloader.tsx`).
+Místo: `internship-v5-app` T-15, T-74, T-75 (`src/libs/document-templating/*`,
+`src/app/api/v1/document-templates/*`, `src/app/[lang]/dashboard/templates/*`);
+v projects `src/libs/document-templating/*`, `src/components/forms/*TemplateForm.tsx`,
+`src/components/documents/DocumentDownloader.tsx`.
+Oprava: návrh - v projects nahradit engine a editor verzí z v5 s vlastním
+katalogem proměnných (projekt, autor, role, kritéria) a převodem staré
+syntaxe (`normalizeLegacySyntax`) zachovaným pro existující šablony; případně
+obecnou část (analýza, sanitizace, `DocumentDownloader`) přesunout do `core-app`.
+Stav: core-app [?] · projects-v1-app [ ] (naplánováno) · internship-v5-app [x] · evaluation-v1-app [-]
+`projects-v1-app` (2026-11-18): rozhovor (`/discover-project`) zúžil
+rozsah - jen UX vrstva (katalog proměnných, náhled, živá kontrola
+syntaxe/proměnných) nad existujícím `TemplateEngine.ts`, beze změny
+escapování (`noEscape: true` zůstává - vynucená zpětná kompatibilita
+existujících šablon). Schváleno D-24, rozpad na T-61 až T-65 v
+`TASKS.md`. Bezpečnostní vylepšení escapování zapsáno zvlášť do
+`IDEAS.md` jako budoucí, oddělený krok. Ještě neimplementováno.
+
+### S-41 Test `log-task-status.mjs` necht stderr dítěte propsat do výstupu `vitest run` (2026-11-18)
+Popis: `tests/unit/taskStatusLog.test.ts`'s test "rejects tasks with
+missing or duplicate status fields" záměrně vyrobí rozbitou fixturu
+(nadpisy `## T-3`/`## T-4` bez/s duplicitním `Stav:`) a čeká pád
+(`expect(() => runLogger(...)).toThrow()`). `runLogger`'s `execFileSync`
+ale nemá `stdio` přepsané, takže stderr dítěte (ta očekávaná chybová
+hláška, `log-task-status.mjs`'s `process.stderr.write`) se dědí přímo do
+výstupu `vitest run` - vypadá to jako chyba v reálném `TASKS.md`, i když
+test správně projde. Zjištěno v `projects-v1-app` (uživatel se zarazil
+nad hláškou "Missing or invalid status for T-3" na začátku testovacího
+výstupu).
+Místo: `tests/unit/taskStatusLog.test.ts` (`runLogger`, řádek s
+`execFileSync(process.execPath, [...])` bez `stdio`) - sousední `git()`
+helper ve stejném souboru `stdio: "ignore"` už má, jen `runLogger` ho
+postrádal. Appka, co `taskStatusLog.test.ts` přebrala 1:1 ze šablony
+(S-32), má stejnou chybu.
+Oprava (`projects-v1-app`, T-66, 2026-11-18): `runLogger` dostal
+`stdio: "ignore"`. Ověřeno: `npx vitest run` (503/503, hlášky zmizely),
+`npx tsc --noEmit -p .`, `npx eslint tests/unit/taskStatusLog.test.ts`
+čisté. Přímo ověřeno i mimo test, že reálný `TASKS.md` je v pořádku
+(`node scripts/log-task-status.mjs --source manual` → exit 0).
+Stav: core-app [ ] · projects-v1-app [x] · internship-v5-app [?] · evaluation-v1-app [?]
