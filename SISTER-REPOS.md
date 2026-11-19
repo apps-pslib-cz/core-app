@@ -33,7 +33,7 @@ Stav: core-app [ ] · projects-v1-app [ ] · internship-v5-app [ ] · evaluation
 poznámka k opravě v každém repozitáři (datum, jak, čím ověřeno).
 Záznam se smaže, až jsou všechna políčka `[x]` nebo `[-]` - historie
 zůstane v gitu. Čísla `S-N` se nepřidělují znovu; nový záznam dostane
-číslo o jedna vyšší než nejvyšší dosud použité (zatím S-36).
+číslo o jedna vyšší než nejvyšší dosud použité (zatím S-39).
 
 Záznamy uzavřené před přesunem evidence sem (S-1 až S-29, na které
 odkazují komentáře v kódu odvozených appek) jsou v historii gitu
@@ -190,4 +190,35 @@ Oprava (`projects-v1-app`, T-57, 2026-11-06): `AGENTS.md` přeložen se stejnou 
 projektové části zachovány; převzaty `.claude/commands/`, `.claude/agents/task-executor.md`,
 `.github/prompts/`, `AGENT-NOTES.md` a `PROJECT.md` (fáze `realizace` jako předpoklad);
 rozhodnutí D-23 v tom repozitáři. Ověřeno `tsc`, `vitest` 491/491, testy hooků 15/15.
-Stav: core-app [x] · projects-v1-app [x] · internship-v5-app [ ] · evaluation-v1-app [ ]
+Stav: core-app [x] · projects-v1-app [x] · internship-v5-app [ ] · evaluation-v1-app [x]
+`evaluation-v1-app` (2026-11-06, T-56, větev `task/T-56-workflow-z-core-app`, D-32): `AGENTS.md`
+přeložen se strukturou šablony, projektové části zachovány (anonymita respondentů, třída C
+s anonymitou, e2e, sekce o šabloně); příkazy, `task-executor`, obaly pro Copilot, skill,
+metodika 4.2 a hook 1:1; `PROJECT.md` (fáze `realizace`), `AGENT-NOTES.md`. Testy šablony
+z `agentDocs.test.ts` přeneseny do `tests/unit/agentRules.test.ts` (s původním `AGENTS.md`
+4 selžou). `tsc`, `vitest` 681/681, lint, `agent:skills:check`. Spuštění příkazů neověřeno.
+
+### S-38 `/plan-increment` předepisuje formát úkolů šablony (2026-11-06)
+Popis: příkaz říká „Write `T-N` records in `TASKS.md` in the project's format, exactly:“
+a ukazuje formát šablony (`## T-N` + `- nazev:`). Odvozené appky mají vlastní formát
+(`## T-N Název` v `projects-v1-app`, `### T-N Název` pod etapou v `evaluation-v1-app`),
+takže příkaz převzatý 1:1 zapíše nové úkoly jinak než ty stávající a `TASKS.md` se rozpadne
+na dva formáty. Log stavů zvládne oba (S-32), lidé a další příkazy ne.
+Místo: `.claude/commands/plan-increment.md` (Part B) - `core-app`, převzato 1:1
+v `projects-v1-app` a `evaluation-v1-app`.
+Oprava: neopraveno v šabloně. `evaluation-v1-app` (D-32) to obchází pravidlem v `AGENTS.md`
+(„Entry workflows“) a `CONVENTIONS.md`. Návrh pro šablonu: „Write `T-N` records in the
+format already used in `TASKS.md`; a new repository uses:“ + stávající ukázka.
+Stav: core-app [ ] · projects-v1-app [?] · internship-v5-app [?] · evaluation-v1-app [x]
+
+### S-39 Test logu stavů úkolů v gitu padá na timeout pod zátěží (2026-11-06)
+Popis: `merges LOGS.md rows appended on two branches without a conflict`
+(`tests/unit/taskStatusLog.test.ts`) volá git přes 15krát. Na Windows v plné sadě
+`npx vitest run` skončil dvakrát po sobě `Test timed out in 5000ms`, samotný soubor
+projde (celý trvá 15-19 s). Čím víc testů v sadě, tím spíš selže.
+Místo: `tests/unit/taskStatusLog.test.ts`, `describe("in a git repository")` - `core-app`
+a všechny repozitáře, které test převzaly 1:1.
+Oprava (`evaluation-v1-app`, 2026-11-06, T-56): `describe("in a git repository",
+{ timeout: 30_000 }, ...)`; plná sada pak 681/681. Stejná úprava v pracovní kopii
+`core-app` (necommitnutá), soubor tam samostatně 9/9.
+Stav: core-app [x] · projects-v1-app [ ] · internship-v5-app [?] · evaluation-v1-app [x]

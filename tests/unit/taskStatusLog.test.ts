@@ -160,7 +160,9 @@ describe("task status log", () => {
     expect(() => runLogger(duplicateStatusRoot)).toThrow();
   });
 
-  describe("in a git repository", () => {
+  // Desítky volání gitu na test; na Windows pod zátěží celé sady výchozích
+  // 5 s nestačí (SISTER-REPOS S-39).
+  describe("in a git repository", { timeout: 30_000 }, () => {
     it("logs an uncommitted transition from the committed status once", () => {
       const root = createGitFixture("## T-1 Example\nStav: [ ] ready\n");
 
