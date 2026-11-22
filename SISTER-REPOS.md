@@ -433,3 +433,72 @@ Oprava (`projects-v1-app`, T-66, 2026-11-18): `runLogger` dostal
 (`node scripts/log-task-status.mjs --source manual` → exit 0).
 Stav: core-app [ ] · projects-v1-app [x] · internship-v5-app [?] · evaluation-v1-app [?]
 >>>>>>> c3c16cefedeb31bde821230123983c8b7a96127e
+
+### S-42 Hodnoty v e-mailových notifikacích se vkládají bez escapování (2026-11-21)
+Popis: `sendEmailFromTemplate` dosazuje proměnné do HTML šablony e-mailu
+prostým `html.replace(new RegExp(`{{${key}}}`, "g"), value)` bez escapování.
+Hodnota s HTML (název projektu, jméno autora - zadávají je uživatelé) se
+v e-mailu vykreslí jako HTML (vložený odkaz, obrázek, podvržený text
+tlačítka). Klíč se navíc vkládá do regulárního výrazu neescapovaný.
+Zjištěno v `internship-v5-app` při posouzení převzetí notifikací (IDEA-031).
+Místo: `projects-v1-app` `src/libs/notifications/graphMailSender.ts:138`
+a `:167` (BCC varianta).
+Oprava: návrh - hodnoty escapovat (nebo šablony e-mailů vykreslovat
+enginem dokumentů s escapováním, D-56 v `internship-v5-app`); test
+s hodnotou `<a href=...>`.
+Stav: core-app [-] · projects-v1-app [x] · internship-v5-app [-] (notifikace zatím nemá; při převzetí IDEA-031 bez této chyby) · evaluation-v1-app [?]
+Opraveno v `projects-v1-app` (T-71, 2026-11-21): nové `escapeHtml()`
+(escapuje `& < > " '` v hodnotě) a `escapeRegExp()` (escapuje klíč
+šablony) v `graphMailSender.ts` - zapojeno do obou funkcí
+(`sendEmailFromTemplate` i BCC varianta). `escapeHtml()` se použije na
+VŠECHNY proměnné stejně, i na `{{projectUrl}}`/`{{projectsUrl}}`
+vkládané do `href="..."` - escapování URL v uvozovkovaném HTML atributu
+je bezpečné i korektní (nemění její význam), takže nebyl potřeba
+výjimkový seznam "tyhle proměnné neescapovat". Test
+`tests/unit/libs/notifications/graphMailSender.test.ts` (hodnota
+s `<a href=...>`/`<img onerror=...>` v odeslaném HTML vyjde escapovaná,
+URL s `&` v query stringu zůstane funkční odkaz). `tsc`/`vitest`
+(551/551)/`eslint`/`next build` čisté. Živě proti skutečnému Microsoft
+Graph API neověřeno (jen mockovaný klient - vyžaduje Service Principal
+credentials a reálnou školní mailbox).
+
+### S-43 Filtr Microsoft Graph skládaný z e-mailu bez escapování (2026-11-21)
+Popis: `getUserIdByEmail` volá `/users?$filter=mail eq '${email}' or
+userPrincipalName eq '${email}'` s adresou vloženou přímo do výrazu OData.
+Adresa s apostrofem (`o'neil@...`) filtr rozbije a upravená hodnota může
+filtr změnit (najít jiného uživatele = odeslat e-mail „jako“ jiná schránka).
+Zjištěno v `internship-v5-app` při posouzení převzetí notifikací (IDEA-031).
+Místo: `projects-v1-app` `src/libs/notifications/graphMailSender.ts`
+(`getUserIdByEmail`).
+Oprava: návrh - apostrof v hodnotě zdvojit (`'` → `''`, pravidlo OData)
+a e-mail předem ověřit Zodem; lépe posílat z jedné pevné odesílací
+schránky (`/users/{sender}/sendMail`) a příjemce do filtru nedávat vůbec.
+Stav: core-app [-] · projects-v1-app [x] (nižší dopad, než popsáno) · internship-v5-app [-] (při převzetí IDEA-031 bez této chyby) · evaluation-v1-app [?]
+Opraveno v `projects-v1-app` (T-71, 2026-11-21): nové
+`escapeODataLiteral()` (`'` → `''`, pravidlo OData) v `getUserIdByEmail`.
+**Pozor k popisu výš** - ověřeno čtením: `getUserIdByEmail` má v týhle
+appce jediné volání, s `EMAIL_FROM_ADDRESS` (pevná env proměnná), ne
+s uživatelským vstupem - "odeslat e-mail jako jiná schránka" scénář
+tedy vyžadoval by útočníka s kontrolou nad serverovou env proměnnou,
+ne běžného uživatele appky. Opraveno jako defense-in-depth/funkční
+korektnost (env hodnota s apostrofem by filtr rozbila i bez útoku), ne
+jako aktivně zneužitelná díra v týhle appce konkrétně - stojí za
+ověření, jestli to u appky, co by tuhle funkci volala i s uživatelským
+vstupem, platí jinak. Test v `tests/unit/libs/notifications/graphMailSender.test.ts`
+(e-mail s apostrofem → `mail eq 'o''brien@...'`, ne rozbitý filtr).
+
+### S-44 `@azure/identity` 4.13.3 táhne zranitelný `@azure/msal-node` (2026-11-22)
+Popis: `npm audit --omit=dev` hlásí high GHSA-xcx6-jx8p-x3h5 (MSAL Node
+authorization code flow může prozradit parametry endpointu útočníka) přes
+`@azure/identity` 4.13.3 → `@azure/msal-node` <7.1.0. Appky Graph volají
+přes client credentials (ne authorization code), takže dopad je malý, ale
+audit je červený. Oprava je `@azure/identity` 4.14.1 (`msal-node` 7.2.x).
+Pozor: 4.14.x táhne `open@11` → `powershell-utils` s pevnou cestou
+k `powershell.exe`, na které Turbopack (`next build`) spadne panikou -
+nutné `serverExternalPackages: ["@azure/identity"]` v `next.config.ts`.
+Zjištěno v `internship-v5-app` při převzetí notifikací (T-90, D-67).
+Místo: `projects-v1-app` `package.json` (`"@azure/identity": "4.13.3"`).
+Oprava (`internship-v5-app`, T-90, 2026-11-22): `@azure/identity@4.14.1`
+přesně + `serverExternalPackages`; audit zpět na 3 známé nálezy (Prisma
+`effect`), `npx next build` prošel.
+Stav: core-app [-] · projects-v1-app [ ] · internship-v5-app [x] · evaluation-v1-app [?]
