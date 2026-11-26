@@ -52,3 +52,9 @@ neodvozují.
 - Navrh: Na větvi před a po překladu porovnat velikost načtených paměťových souborů v Claude Code (`/context`) a případně i spotřebu typické relace. Teprve podle toho rozhodnout, zda přeložit i `CONVENTIONS.md` a skills.
 - Stav: nový
 - Vazby: žádné
+
+## IDEA-009
+- Nazev: Vyřešit nevyřešené konflikty a duplicitní čísla v SISTER-REPOS.md
+- Navrh: V `main` obsahuje `SISTER-REPOS.md` šest commitnutých konfliktních bloků z merge `c3c16ce` (značky `<<<<<<<`/`=======`/`>>>>>>>`) a čísla S-36 až S-39 jsou každé použité dvakrát pro různé záznamy (souběžné zápisy z více repozitářů). Rozhodnout obsah každého konfliktu, přečíslovat duplicity (pozor na odkazy `S-N` v kódu a záznamech odvozených repozitářů) a zvážit test, který konfliktní značky a duplicitní `S-N` odhalí. Nalezeno při T-8.
+- Stav: nový
+- Vazby: žádné
