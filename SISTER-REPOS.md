@@ -333,7 +333,18 @@ Drobná chyba v `DetailPageLayout`: `padding` se skládá jako
 Oprava: návrh - přesunout obě komponenty do `core-app`
 (`src/components/layouts/`) a v odvozených appkách kopii nahradit verzí
 ze šablony.
-Stav: core-app [ ] · projects-v1-app [-] · internship-v5-app [ ] · evaluation-v1-app [-]
+Stav: core-app [x] · projects-v1-app [-] · internship-v5-app [ ] · evaluation-v1-app [-]
+Opraveno v `core-app` (2026-11-26, T-8): `src/components/layouts/DetailPageLayout.tsx`
+a `ResponsiveStackedSections.tsx`, včetně S-45 (`wide`, `intro`). Navíc
+opraveno: `containerPy` přes Mantine `p` (dřív neplatné `calc(...)px`,
+odsazení se zahodilo), `containerSize` skutečně omezí šířku (`Container`;
+dřív se ignoroval - `projects-v1-app` ho předává na 3 stránkách),
+`onTabChange` se volá při přepnutí záložky (dřív se ignoroval). Vnější
+`Box` má `data-detail-layout`, karta `data-card-id`. Unit
+`tests/unit/detailPageLayout.test.tsx` (mutací ověřeno, že bez oprav padá),
+v prohlížeči 1440/1000/390 px. Při nahrazení kopie verzí ze šablony
+pozor: `containerPy="md"` a `containerSize="xl"` začnou platit, takže se
+na stránkách `projects-v1-app` objeví odsazení, které tam dosud nebylo.
 
 ### S-39 PDF dokumentu z prohlížeče ztrácí styly šablony a má světlý text (2026-11-16)
 Popis: `DocumentDownloader` předává `html2pdf.js` celé HTML dokumentu
@@ -502,3 +513,36 @@ Oprava (`internship-v5-app`, T-90, 2026-11-22): `@azure/identity@4.14.1`
 přesně + `serverExternalPackages`; audit zpět na 3 známé nálezy (Prisma
 `effect`), `npx next build` prošel.
 Stav: core-app [-] · projects-v1-app [ ] · internship-v5-app [x] · evaluation-v1-app [?]
+
+### S-45 `DetailPageLayout`: karta přes celou šířku a obsah mezi titulkem a kartami (2026-11-26)
+Popis: Není chyba - rozšíření společné komponenty (návrh přesunu do šablony
+je v S-38). `internship-v5-app` přidal u položky `wide?: boolean` (karta přes
+všechny sloupce mřížky, `gridColumn: "1 / -1"`) a prop `intro?: ReactNode`
+(obsah mezi titulkem a kartami, desktop i mobil - např. upozornění).
+Výchozí chování beze změny.
+Místo: `internship-v5-app` `src/components/layouts/DetailPageLayout.tsx`
+(T-96, D-69); `projects-v1-app` stejný soubor.
+Oprava: při přesunu do šablony (S-38) převzít obě volby; v projects podle potřeby.
+Stav: core-app [x] · projects-v1-app [?] · internship-v5-app [x] · evaluation-v1-app [-]
+Opraveno v `core-app` (2026-11-26, T-8): obě volby převzaty beze změny
+API, viz poznámka u S-38.
+
+### S-46 Next.js 16.0.0–16.4.4 má středně závažné zranitelnosti (2026-11-26)
+Popis: `npm audit` hlásí pro `next >=16.0.0 <=16.4.4` sedm středně
+závažných zranitelností - mj. obejití odmítnutí SVG v optimalizaci obrázků
+([GHSA-7qx7-33qx-rqx2](https://github.com/advisories/GHSA-7qx7-33qx-rqx2);
+šablona kreslí logo přes `next/image` ze SVG), únik HttpOnly cookie na
+Edge routách
+([GHSA-f3mh-rxg3-f5g2](https://github.com/advisories/GHSA-f3mh-rxg3-f5g2))
+a injekce odpovědí v self-hosted provozu
+([GHSA-pc58-hwjq-p385](https://github.com/advisories/GHSA-pc58-hwjq-p385)).
+Next.js CLI kvůli tomu teď poprvé zastaví `next build` i `next dev`
+s `SecurityFatalError`; opakované spuštění projde.
+Místo: `package.json` (`next`, `eslint-config-next`) - `core-app` má
+16.4.2 (ověřeno v `node_modules`), ostatní ověřit.
+Oprava: zatím žádná - nalezeno při T-8 mimo jeho rozsah. Návrh: `next`
+a `eslint-config-next` na ≥16.4.5 (k 2026-11-26 dostupná 16.4.6), spodní
+hranici v `package.json` zvednout, ověřit nainstalovanou verzi, `npm audit
+--omit=dev`, tsc, vitest, `next build`.
+Stav: core-app [ ] · projects-v1-app [?] · internship-v5-app [?] · evaluation-v1-app [?]
+

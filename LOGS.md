@@ -17,3 +17,5 @@ This is an audit trail of observed task status changes, not approval or evidence
 | 2026-11-05T11:30:16.419Z | T-6 | new | done | manual |
 | 2026-11-05T11:32:43.425Z | T-7 | new | in-progress | manual |
 | 2026-11-05T11:34:20.382Z | T-7 | in-progress | done | manual |
+| 2026-11-26T20:15:25.832Z | T-8 | new | in-progress | claude-code |
+| 2026-11-26T20:26:14.154Z | T-8 | new | done | claude-code |
