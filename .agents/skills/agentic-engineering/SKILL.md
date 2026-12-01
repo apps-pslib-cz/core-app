@@ -21,6 +21,8 @@ Follow "Task branch" in `AGENTS.md` (single source): clean tree, `task/T-N-short
 
 ## Project memory
 
+Read records one at a time with `node scripts/records.mjs overview|show` and check them with `node scripts/records.mjs check` (see "Records" in `AGENTS.md`); open a whole records file only to write into it.
+
 - `IDEAS.md` stores stable idea IDs with `Nazev`, `Navrh`, `Stav`, and `Vazby`. Preserve deferred and rejected ideas.
 - `TASKS.md` is the source of current task status, work notes, and verification evidence. Keep idea/task links bidirectional.
 - `DECISIONS.md` records approved choices with rationale, consequences, date, and actual approver.

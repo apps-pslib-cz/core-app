@@ -2,7 +2,7 @@
 description: Start or resume product discovery for an app built on this template (writes SPEC.md, PROJECT.md; no code)
 argument-hint: '[known facts about the product | continue]'
 model: opus
-allowed-tools: Read, Glob, Grep, Write, Edit
+allowed-tools: Read, Glob, Grep, Write, Edit, Bash(node scripts/records.mjs overview:*), Bash(node scripts/records.mjs show:*), Bash(node scripts/records.mjs check:*)
 ---
 
 # Discover project
@@ -16,10 +16,16 @@ and state slugs ASCII. Invocation argument: `$ARGUMENTS`.
 
 ## Load first (actually open these files)
 
-1. `AGENTS.md` - especially "Consent and evidence" and "Risk class".
+Read records through `scripts/records.mjs` (one line per record, or one record by
+ID) and open a whole records file only to write into it. Without a shell, open
+the file and read only the heading or bullet of that ID.
+
+1. `AGENTS.md` - especially "Consent and evidence" and "Risk class" (already loaded).
 2. `PROJECT.md` - phase and open questions `Q-N`.
-3. `SPEC.md` - existing purpose, scenarios, data, acceptance criteria `AC-N`.
-4. `DECISIONS.md` and `IDEAS.md` - what is already decided or proposed.
+3. `SPEC.md` - existing purpose, scenarios, data, acceptance criteria `AC-N`
+   (this file is the one you write into, so open it whole).
+4. `node scripts/records.mjs overview --type D,IDEA` - what is already decided
+   or proposed; `node scripts/records.mjs show <ID>` for a record you need.
 
 If `PROJECT.md` has phase `priprava`, set it to `discovery` and put today's
 date in `Od` (this command is the explicit human start).
@@ -65,6 +71,13 @@ users, scenarios, data, rules and acceptance criteria.
    set `PROJECT.md` phase to `navrh` and fill "Aktivní přírůstek".
 2. A blocking unknown needs a human decision.
 3. The human pauses: leave `PROJECT.md` consistent (phase, open `Q-N`).
+
+## Check records
+
+After writing records run `node scripts/records.mjs check` and fix every
+`FAIL`; after adding or renaming a `D-N` first run
+`node scripts/records.mjs index --write` (it asks for permission). Quote the
+last line of the check in the handover.
 
 ## Handover (Czech, short)
 

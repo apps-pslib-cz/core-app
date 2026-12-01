@@ -11,7 +11,7 @@ const temporaryRoots: string[] = [];
 
 type Measurement = {
   alwaysBytes: number;
-  commands: { name: string; commandBytes: number; filesBytes: number; total: number; files: { path: string; bytes: number }[] }[];
+  commands: { name: string; commandBytes: number; filesBytes: number; total: number; files: { path: string; bytes: number }[]; parts: { label: string; bytes: number }[]; partsBytes: number }[];
 };
 
 function budget(root: string): Measurement {
@@ -51,12 +51,36 @@ describe("context budget script (D-16)", () => {
     expect(work.total).toBe(result.alwaysBytes + work.commandBytes + 50);
   });
 
+  it("counts partial reads, the real overview output and one show allowance", () => {
+    const tasks = "# Úkoly\n\n## T-1\n- nazev: Otevřený úkol\nHotovo, když: x.\nStav: [~]\n\n## T-2\nHotovo (2026-01-01): hotovo.\nStav: [x] hotovo\n";
+    const root = fixture({
+      "CLAUDE.md": "@AGENTS.md\n",
+      "AGENTS.md": "a".repeat(10),
+      "CONVENTIONS.md": "c".repeat(9000),
+      "TASKS.md": tasks,
+      ".claude/commands/work-task.md": [
+        "# W",
+        "",
+        "## Load first",
+        "",
+        "1. `node scripts/records.mjs overview --type T --open` then `node scripts/records.mjs show T-N`.",
+        "2. `CONVENTIONS.md#sections` and `TASKS.md` whole.",
+        "",
+      ].join("\n"),
+    });
+    const shown = execFileSync("node", [path.join(workspaceRoot, "scripts", "records.mjs"), "overview", "--type", "T", "--open", "--root", root], { encoding: "utf8" });
+    const work = budget(root).commands.find((command) => command.name === "work-task")!;
+    expect(shown.trim().split("\n")).toHaveLength(1);
+    expect(work.files.map((file) => file.path)).toEqual(["TASKS.md"]);
+    expect(work.partsBytes).toBe(Buffer.byteLength(shown, "utf8") + 3000 + 4000);
+  });
+
   it("measures the three real entry commands", () => {
     const result = budget(workspaceRoot);
     expect(result.commands.map((command) => command.name)).toEqual(["discover-project", "plan-increment", "work-task"]);
     for (const command of result.commands) {
       expect(command.total).toBeGreaterThan(result.alwaysBytes);
-      expect(command.files.length, command.name).toBeGreaterThan(0);
+      expect(command.files.length + command.parts.length, command.name).toBeGreaterThan(0);
     }
   });
 
@@ -64,5 +88,19 @@ describe("context budget script (D-16)", () => {
     const lf = fixture({ "AGENTS.md": "x\ny\n" });
     const crlf = fixture({ "AGENTS.md": "x\r\ny\r\n" });
     expect(budget(crlf).alwaysBytes).toBe(budget(lf).alwaysBytes);
+  });
+
+  // Limits follow the measurement after T-11 (D-16) with a small margin; the
+  // numbers before it were 51198 / 58079 / 56861 B. Raising a limit needs a reason.
+  const LIMITS: Record<string, number> = { "discover-project": 37000, "plan-increment": 30000, "work-task": 24000 };
+
+  it("keeps the entry commands under their byte limits and off whole records files", () => {
+    const result = budget(workspaceRoot);
+    for (const command of result.commands) {
+      expect(command.total, `${command.name}: ${command.total} B`).toBeLessThanOrEqual(LIMITS[command.name]);
+      const whole = command.files.map((file) => file.path);
+      expect(whole, `${command.name} opens a records file whole`).not.toContain("DECISIONS.md");
+      expect(whole, `${command.name} opens a records file whole`).not.toContain("TASKS.md");
+    }
   });
 });

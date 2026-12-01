@@ -2,7 +2,7 @@
 description: Turn an approved scope into decisions (D-N) and small tasks (T-N) with risk class and model tier
 argument-hint: '[D-N of the scope approval | current]'
 model: opus
-allowed-tools: Read, Glob, Grep, Write, Edit
+allowed-tools: Read, Glob, Grep, Write, Edit, Bash(node scripts/records.mjs overview:*), Bash(node scripts/records.mjs show:*), Bash(node scripts/records.mjs check:*)
 ---
 
 # Plan increment
@@ -18,12 +18,19 @@ scope, or `current`).
 
 ## Load first (actually open these files)
 
-1. `AGENTS.md` - "Risk class", "Model tiers and language", "Consent and evidence".
+Read records through `scripts/records.mjs` (one line per record, or one record by
+ID) and open a whole records file only to write into it. Without a shell, open
+the file and read only the heading or bullet of that ID.
+
+1. `AGENTS.md` - "Risk class", "Model tiers and language", "Consent and evidence"
+   (already loaded).
 2. `PROJECT.md` - phase, active increment, blocking `Q-N`.
-3. `DECISIONS.md` - the scope approval and decisions that already exist.
-4. `SPEC.md` - only the `AC-N` listed in that approval.
-5. `CONVENTIONS.md` and the skills relevant to the touched areas
-   (`.agents/skills/*`), so tasks name the right patterns.
+3. `node scripts/records.mjs overview --type D,T,AC` - existing decisions, tasks
+   and criteria; then `node scripts/records.mjs show <ID>...` for the scope
+   approval `D-N`, the `AC-N` listed in it and the decisions it touches.
+4. `CONVENTIONS.md#sections` (only the sections of the touched areas; list the
+   headings with `grep -n '^## ' CONVENTIONS.md`) and the skills relevant to
+   them (`.agents/skills/*`), so tasks name the right patterns.
 
 ## Preconditions (check, do not assume)
 
@@ -70,6 +77,13 @@ Rules:
 - Every `AC-N` of the increment is covered by at least one task; report gaps
   instead of inventing criteria.
 - Do not mark tasks done, do not implement.
+
+## Check records
+
+After writing records run `node scripts/records.mjs check` and fix every
+`FAIL`; after adding or renaming a `D-N` first run
+`node scripts/records.mjs index --write` (it asks for permission). Quote the
+last line of the check in the handover.
 
 ## Handover (Czech)
 

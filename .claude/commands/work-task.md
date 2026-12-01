@@ -18,12 +18,18 @@ Working notes go to `AGENT-NOTES.md` in English. Invocation argument:
 
 ## Load first (actually open these files)
 
-1. `AGENTS.md` - "Risk class", "Task branch", "Consent and evidence".
-2. `TASKS.md` - the task record and its `Závisí na` tasks.
-3. `SPEC.md` - the referenced `AC-N`; `DECISIONS.md` - related `D-N`.
-4. `PROJECT.md` - blocking `Q-N`.
-5. The files the task touches (actual worktree, not memory), the relevant
-   skills in `.agents/skills`, and `AGENT-NOTES.md` entries for that area.
+Read records through `scripts/records.mjs` (one line per record, or one record by
+ID) and open a whole records file only to write into it. Without a shell, open
+the file and read only the heading or bullet of that ID.
+
+1. `AGENTS.md` - "Risk class", "Task branch", "Consent and evidence" (already loaded).
+2. `node scripts/records.mjs overview --type T --open` - open tasks; then
+   `node scripts/records.mjs show T-N` for the task, its `Závisí na` tasks and
+   the `AC-N` and `D-N` it names.
+3. `node scripts/records.mjs overview --type Q --open` - blocking `Q-N`.
+4. The files the task touches (actual worktree, not memory), the relevant
+   skills in `.agents/skills`, and `AGENT-NOTES.md#sections` (entries for that
+   area: `grep -n -i <topic> AGENT-NOTES.md`).
 
 ## Select and check
 
@@ -53,9 +59,10 @@ uncommitted changes (ask - do not carry them over).
    live check for API/UI changes from `AGENTS.md`. Never report an unrun
    check as passed.
 6. Evidence: replace the task record by the short done form
-   (`Hotovo (RRRR-MM-DD): ...` what, which commands, results, **not
-   verified**) and `Stav: [x]`. A requirement of human acceptance keeps it `[~]`.
-7. Commit on the task branch in logical steps (`TASKS.md` together with
+   (`Hotovo (RRRR-MM-DD): ...` what, "Ve větvi `task/T-N-slug`", which
+   commands, results, **not verified**) and `Stav: [x]`. A requirement of human acceptance keeps it `[~]`.
+7. Run `node scripts/records.mjs check`; it must end with `PASS`.
+8. Commit on the task branch in logical steps (`TASKS.md` together with
    `LOGS.md`). Never commit to main, never push, never merge without the
    human's explicit yes.
 

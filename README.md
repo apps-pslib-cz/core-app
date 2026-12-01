@@ -73,3 +73,4 @@ v [`SISTER-REPOS.md`](SISTER-REPOS.md).
 - [`docs/deployment.md`](docs/deployment.md) — nasazení na IIS/Windows Service.
 - [`dev_notes/agentic-engineering.md`](dev_notes/agentic-engineering.md) — metodika agentního vývoje, ze které `CONVENTIONS.md`/`SPEC.md`/`TASKS.md`/`DECISIONS.md` vycházejí.
 - `npm run agent:skills:sync` / `npm run agent:skills:check` — údržba a kontrola kanonických Agent Skills a Claude zrcadla.
+- `node scripts/records.mjs overview|show|check|index` — přehled, výpis jednoho záznamu a kontrola evidence (`D-N`, `T-N`, `AC-N`, `Q-N`, `IDEA-N`); `npm run agent:context` měří, kolik bajtů načítají vstupní příkazy.

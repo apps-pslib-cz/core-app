@@ -258,3 +258,34 @@ describe("entry commands, model tiers and agent notes (D-13)", () => {
     expect(readProjectFile(".gitattributes")).toMatch(/^AGENT-NOTES\.md merge=union$/m);
   });
 });
+
+describe("records tool in the entry workflows (D-16)", () => {
+  const readOnlyRecords = [
+    "Bash(node scripts/records.mjs overview:*)",
+    "Bash(node scripts/records.mjs show:*)",
+    "Bash(node scripts/records.mjs check:*)",
+  ];
+
+  it("lets the analysis commands run only the read-only records commands", () => {
+    for (const name of ["discover-project", "plan-increment"]) {
+      const block = /^---\n([\s\S]*?)\n---\n/.exec(readProjectFile(`.claude/commands/${name}.md`))?.[1] ?? "";
+      const tools = (/^allowed-tools:\s*(.*)$/m.exec(block)?.[1] ?? "").split(/,\s*(?![^()]*\))/);
+      expect(tools, name).toEqual(expect.arrayContaining(readOnlyRecords));
+      expect(tools, `${name}: bare Bash`).not.toContain("Bash");
+      expect(tools.filter((tool) => tool.startsWith("Bash")).sort(), name).toEqual([...readOnlyRecords].sort());
+    }
+  });
+
+  it("tells every entry command and AGENTS.md to read records through records.mjs and check them", () => {
+    for (const name of ["discover-project", "plan-increment", "work-task"]) {
+      const text = readProjectFile(`.claude/commands/${name}.md`);
+      expect(text, name).toContain("node scripts/records.mjs overview");
+      expect(text, name).toContain("node scripts/records.mjs check");
+    }
+    const agents = readProjectFile("AGENTS.md");
+    for (const phrase of ["node scripts/records.mjs overview", "node scripts/records.mjs show", "node scripts/records.mjs check", "index --write"]) {
+      expect(agents, phrase).toContain(phrase);
+    }
+    expect(readProjectFile(".agents/skills/agentic-engineering/SKILL.md")).toContain("scripts/records.mjs");
+  });
+});
