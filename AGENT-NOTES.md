@@ -35,3 +35,9 @@ Rules:
 - VS Code reads custom agents from `.claude/agents/*.md` (Claude format), so `task-executor` needs no Copilot copy (VS Code docs, checked 2026-11-05).
 - Prompt files: `.github/prompts/*.prompt.md`, fields `description`, `agent`, `model`, `tools`, `argument-hint`. A `tools` list restricts the tools; `agent` must be in it to call subagents.
 - Tool aliases `read edit search execute agent` come from the custom-agent reference; not yet confirmed for prompt files in a running VS Code (AC-21).
+
+## 2026-12-01 T-9 claude-code
+- Linux scratch clone: `npm install` (not `ci`) needs a second run before `node_modules/vitest` exists; it rewrites `package-lock.json` - `git checkout package-lock.json` afterwards.
+- `npx prisma generate` fails offline (engine checksum); copy ignored `src/generated` from the working copy instead.
+- Dirty-looking tree on the Windows mount (7 modified files) was only CRLF/LF: `git diff --ignore-cr-at-eol --stat` was empty.
+- Bytes from `npm run agent:context` compare document versions; they are not tokens.

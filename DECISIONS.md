@@ -301,3 +301,16 @@ Důvod: Soubor se načítá v každé relaci a angličtina bývá pro model krat
 Důsledek: Úspora tokenů nebyla změřena (tokenizér nebyl v prostředí dostupný); počet bajtů ani řádků ji neukazuje. Změřit ji lze v Claude Code příkazem `/context` (řádek s paměťovými soubory) na větvi před a po (IDEA-008). Historické záznamy (D-12, T-3, `SISTER-REPOS.md`) odkazují na staré české názvy sekcí a zůstávají beze změny. Odvozené repozitáře s vlastním `AGENTS.md` se tím nemění; přenos je samostatný záznam v `SISTER-REPOS.md`. Test hlídá, že v `AGENTS.md` mimo kód, uvozovky a české štítky nezůstala česká próza.
 
 Schválení: uživatel v chatu dne 2026-11-05 („můžeme přeložit AGENTS do angličtiny“). Znění D-15 projde kontrolou při merge.
+
+## D-16 Evidence se čte po záznamech; z kitu se přebírá nástroj záznamů, akceptace a strukturované schválení (2026-12-01)
+Rozhodnutí: (1) `scripts/records.mjs` (`overview`, `show`, `check`, `index`) je způsob, jak příkazy čtou `D-N`, `T-N`, `AC-N`, `Q-N` a `IDEA-N`; celé soubory se čtou jen při zápisu. (2) `DECISIONS.md` má nahoře generovaný index, starší záznamy zůstávají beze změny. (3) `check` běží jako vitest test a hlídá i aktuálnost indexu. (4) `/accept-task` doplňuje krok akceptace; úkol dostane řádek `Akceptace`. (5) Schválení D-16 a novějších má pole Rozsah, Revize, Schválil a Datum; D-1 až D-15 mají volný text. (6) `scripts/context-budget.mjs` měří bajty načtené příkazy a test hlídá limit. (7) `.claude/settings.json` předschvaluje jen čtecí příkazy `records.mjs` (`overview`, `show`, `check`).
+
+Důvod: Příkazy četly celé `DECISIONS.md` (21 KB), `SPEC.md` a `TASKS.md`, ačkoli potřebují jen několik záznamů; `/plan-increment` načítal před první akcí zhruba 58 KB a `/work-task` zhruba 57 KB. Starter kit řeší stejný problém přehledem záznamů a kontrolou evidence, ale v PowerShellu a s hookem při každém volání nástroje; tady je to Node skript jako ostatní, bez nového hooku. Chyběl také krok akceptace stavu `[~]` a strukturovaný záznam schválení.
+
+Důsledek: Platí pro všechny nástroje, které umí spustit `node`; předschválení platí jen v Claude Code. Index v `DECISIONS.md` se po přidání rozhodnutí regeneruje (`node scripts/records.mjs index --write`), jinak test selže. Bajty nejsou tokeny; úsporu v tokenech měří `/context` (IDEA-008). Příkazy a `allow` v běžícím Claude Code ověřuje ručně AC-27. Přenos do odvozených repozitářů je samostatný krok po vyzkoušení.
+
+Schválení:
+- Rozsah: T-9 až T-12 (měření kontextu, nástroj záznamů, zeštíhlení příkazů, `/accept-task` se strukturovaným schválením) a předschválení čtecích příkazů `records.mjs` v `.claude/settings.json`; přenos do odvozených repozitářů (T-13) mimo rozsah.
+- Revize: plán předložený v chatu 2026-12-01; implementace ve větvích `task/T-9-kontext-rozpocet` až `task/T-12-…`
+- Schválil: Michal (uživatel v chatu)
+- Datum: 2026-12-01

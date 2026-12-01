@@ -17,10 +17,7 @@ Use this workflow for non-trivial work in this parent project and projects built
 
 ## Task branch
 
-1. When working on a task on your own, start from a clean working tree on the current main branch (`main`/`master`) and create `task/T-N-short-name`. Do not carry over someone else's uncommitted changes; ask instead.
-2. Commit to the task branch in logical steps; commit `LOGS.md` together with `TASKS.md`. Never commit directly to the main branch.
-3. After checks pass and `TASKS.md` holds the evidence, hand off: summary, branch name, `git log --oneline <main>..HEAD`, and a request for review.
-4. Merge into the main branch only after the user explicitly approves (`git merge --no-ff`), rerun the checks, then delete the branch. Without approval, ask the user and give the exact commands. Never push or rewrite history without explicit permission.
+Follow "Task branch" in `AGENTS.md` (single source): clean tree, `task/T-N-short-name` from the main branch, logical commits with `LOGS.md` together with `TASKS.md`, hand-off with `git log --oneline <main>..HEAD`, merge only on explicit consent. Never push or rewrite history without permission.
 
 ## Project memory
 

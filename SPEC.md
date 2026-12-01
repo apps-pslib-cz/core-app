@@ -137,6 +137,23 @@ nejsou součástí tohoto souboru, patří do nového `SPEC.md`.
   shrnutí; odkazy na jeho sekce v příkazech, obalech, skillu, hooku a
   `CONVENTIONS.md` odpovídají novým názvům (`tests/unit/agentDocs.test.ts`,
   D-15).
+- [x] AC-23: `scripts/context-budget.mjs` vypíše pro každý vstupní příkaz, kolik
+  bajtů načítá (soubory z jeho sekce „Load first“ a vždy načtené `AGENTS.md`);
+  jednotkové testy ověřují měření na syntetickém kořeni (T-9, D-16).
+- [ ] AC-24: `scripts/records.mjs` vypíše přehled záznamů D/T/AC/Q/IDEA na
+  jeden řádek, vypíše záznam podle ID a `check` selže na duplicitním ID,
+  neplatném stavu úkolu, rozbitém odkazu a zastaralém indexu v `DECISIONS.md`;
+  testy běží nad repozitářem i nad syntetickými chybnými vstupy (T-10, D-16).
+- [ ] AC-25: Vstupní příkazy čtou záznamy přes `records.mjs` místo celých
+  souborů a test hlídá limit bajtů načtených `/work-task`, `/plan-increment`
+  a `/discover-project` (T-11, D-16).
+- [ ] AC-26: `/accept-task` (Claude příkaz i obal pro Copilot) zaznamená lidské
+  rozhodnutí o úkolu ve stavu `[~]`; schválení v D-16 a novějších má pole
+  Rozsah, Revize, Schválil a Datum a `check` je ověřuje, D-1 až D-15 mají
+  volný text (T-12, D-16).
+- [ ] AC-27: Příkazy `records.mjs` a předschválení v `.claude/settings.json`
+  fungují v běžícím Claude Code bez dotazu na čtecí příkazy (ověřuje ručně
+  člověk, jako AC-19).
 
 ## 6. Mimo rozsah
 

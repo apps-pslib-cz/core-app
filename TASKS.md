@@ -55,3 +55,37 @@ Stav: [x] hotovo
 ## T-8
 Hotovo (2026-11-26): SISTER-REPOS S-38, S-45. Ve větvi `task/T-8-detail-page-layout`. `src/components/layouts/DetailPageLayout.tsx` (s `wide` a `intro`; opraveno `containerPy` přes Mantine `p`, zapojené `containerSize` a `onTabChange`, které se v kopiích ignorovaly) a `ResponsiveStackedSections.tsx`. Ověřeno: `tests/unit/detailPageLayout.test.tsx` (7 testů; mutací ověřeno, že bez oprav odsazení a `onTabChange` dva padají), `npx tsc --noEmit -p .`, `npx vitest run` (96 testů), `npm run lint`, `npx next build` (druhé spuštění, viz S-46); v Chromiu na dočasné stránce (smazaná): 1440 px dvě karty + široká přes oba sloupce (1288 px), 1000 px jeden sloupec, 390 px tři záložky a přepnutí, odsazení 16 px, `intro` mezi titulkem a kartami, bez chyb v konzoli. Mimo rozsah zapsáno: S-46 (Next.js ≤16.4.4), IDEA-009 (konflikty v `SISTER-REPOS.md`). Neověřeno: nasazení v odvozených appkách (nahrazení jejich kopií).
 Stav: [x] hotovo
+
+## T-9
+Hotovo (2026-12-01): IDEA-010, AC-23, D-16. Ve větvi `task/T-9-kontext-rozpocet`. `scripts/context-budget.mjs` (`npm run agent:context`) počítá bajty `CLAUDE.md` + `AGENTS.md` + příkaz + celé soubory ze sekce „Load first“; 3 testy v `tests/unit/contextBudget.test.ts`. Výchozí měření na `main` před změnou: `/discover-project` 51 198 B, `/plan-increment` 58 079 B, `/work-task` 56 861 B (z toho `DECISIONS.md` 21 043 B, `SPEC.md` 10 391 B). Kopie pravidel o třídě rizika a větvi úkolu v `CONVENTIONS.md` (11 354 → 10 203 B) a ve skillu (4 529 → 4 074 B) nahrazeny odkazem na `AGENTS.md`; zrcadlo přes `npm run agent:skills:sync`. Ověřeno na Linuxové kopii: `npx vitest run` (99 testů), `npx tsc --noEmit -p .`, `npm run lint`, `npm run agent:skills:check`; mutací (`AGENTS.md` počítaný i jako soubor z „Load first“) ověřeno, že test selže. Neověřeno: úspora v tokenech (měří `/context`, IDEA-008); `AGENTS.md` beze změny (10 556 B), úsporu přinese až T-11.
+Stav: [x] hotovo
+
+## T-10
+- nazev: Nástroj záznamů records.mjs a index rozhodnutí
+Cíl: `overview`, `show`, `check` a `index` nad `DECISIONS.md`, `TASKS.md`, `SPEC.md`, `PROJECT.md` a `IDEAS.md`; kontrola jako test; generovaný index nahoře v `DECISIONS.md`; předschválení čtecích příkazů v `.claude/settings.json`.
+Splňuje: AC-24
+Závisí na: T-9
+Riziko: C
+Model: silny
+Hotovo, když: testy ověřují výstup na syntetických záznamech i na repozitáři, mutace (duplicitní ID, neplatný stav, rozbitý odkaz, zastaralý index) test shodí, `allow` obsahuje jen `overview`, `show` a `check`, a `tsc`, `vitest`, `lint`, `agent:skills:check` procházejí.
+Stav: [ ]
+
+## T-11
+- nazev: Zeštíhlení vstupních příkazů a limit kontextu
+Cíl: `/discover-project`, `/plan-increment` a `/work-task` čtou záznamy přes `records.mjs`; `context-budget` počítá výstup `overview`; test hlídá limit.
+Splňuje: AC-25
+Závisí na: T-10
+Riziko: C
+Model: silny
+Hotovo, když: příkazy, obaly pro Copilot a `AGENTS.md` odpovídají novému postupu, limit v testu vychází z měření (cíl zhruba 25–30 KB pro `/work-task`), upravené testy v `agentDocs.test.ts` procházejí a mutace (návrat k celému souboru v „Load first“) test shodí.
+Stav: [ ]
+
+## T-12
+- nazev: Příkaz /accept-task a strukturované schválení
+Cíl: Akceptace úkolu ve stavu `[~]` jde přes `/accept-task` (Claude příkaz i obal pro Copilot); schválení D-16 a novějších má pole Rozsah, Revize, Schválil, Datum a `check` je ověřuje.
+Splňuje: AC-26
+Závisí na: T-11
+Riziko: C
+Model: silny
+Hotovo, když: příkaz nikdy nepřijme za člověka, zapíše `Akceptace` k úkolu, `check` odmítne neúplné schválení u D-16+ a toleruje volný text u D-1 až D-15, testy pokrývají příkaz i obal a mutace je shodí.
+Stav: [ ]
