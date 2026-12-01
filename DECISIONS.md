@@ -8,6 +8,33 @@ hrozí tak, že je někdo v dobré víře "opraví" zpátky.
 
 Číslováno chronologicky podle data rozhodnutí, ne podle důležitosti.
 
+## Index
+
+Generuje `node scripts/records.mjs index --write`; ručně se neupravuje a test
+hlídá, že není zastaralý. Jednotlivý záznam vypíše
+`node scripts/records.mjs show D-12`.
+
+<!-- records:index:start -->
+| ID | Název | Datum |
+| --- | --- | --- |
+| D-1 | Role appky jsou obecný `string[]` | – |
+| D-2 | `@tanstack/react-query` je nový standard pro fetch/mutaci jedné entity, DataTable zůstává samostatně | 2026-10-11 |
+| D-3 | Pozvání a hromadný import uživatelů nejsou součástí šablony | 2026-10-11 |
+| D-4 | Profil a role při přihlášení z `/connect/userinfo`, ne z admin API | 2026-10-12 |
+| D-5 | Schéma se zakládá migracemi, ne `db push` | 2026-10-12 |
+| D-6 | Bezpečnostní HTTP hlavičky a CSP s nonce | 2026-10-18 |
+| D-7 | PWA jen jako instalovatelnost, bez service workeru | 2026-10-19 |
+| D-8 | Společný layout s hlavním menu a hlavička zhušťovaná podle šířky | 2026-10-26 |
+| D-9 | Společné instrukce a přenositelné skills | 2026-11-02 |
+| D-10 | Automatický log změn stavů úkolů | 2026-11-02 |
+| D-11 | Větev pro každý úkol, šablona jako centrum odvozených repozitářů | 2026-11-03 |
+| D-12 | Vynucení hranic agenta v Claude Code | 2026-11-04 |
+| D-13 | Úrovně modelů, jazyk instrukcí a převzetí postupů ze starter kitu | 2026-11-05 |
+| D-14 | Příkazy pro Copilot jako tenké obaly | 2026-11-05 |
+| D-15 | AGENTS.md anglicky | 2026-11-05 |
+| D-16 | Evidence se čte po záznamech; z kitu se přebírá nástroj záznamů, akceptace a strukturované schválení | 2026-12-01 |
+<!-- records:index:end -->
+
 ## D-1 Role appky jsou obecný `string[]`
 Rozhodnutí: `User.roles` je Postgres `string[]` a appka si vlastní role
 definuje jako konstanty v `src/types/roles.ts` (`APP_ROLES`, výchozí

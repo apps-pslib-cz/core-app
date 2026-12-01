@@ -61,14 +61,8 @@ Hotovo (2026-12-01): IDEA-010, AC-23, D-16. Ve větvi `task/T-9-kontext-rozpocet
 Stav: [x] hotovo
 
 ## T-10
-- nazev: Nástroj záznamů records.mjs a index rozhodnutí
-Cíl: `overview`, `show`, `check` a `index` nad `DECISIONS.md`, `TASKS.md`, `SPEC.md`, `PROJECT.md` a `IDEAS.md`; kontrola jako test; generovaný index nahoře v `DECISIONS.md`; předschválení čtecích příkazů v `.claude/settings.json`.
-Splňuje: AC-24
-Závisí na: T-9
-Riziko: C
-Model: silny
-Hotovo, když: testy ověřují výstup na syntetických záznamech i na repozitáři, mutace (duplicitní ID, neplatný stav, rozbitý odkaz, zastaralý index) test shodí, `allow` obsahuje jen `overview`, `show` a `check`, a `tsc`, `vitest`, `lint`, `agent:skills:check` procházejí.
-Stav: [ ]
+Hotovo (2026-12-02): IDEA-010, AC-24, D-16. Ve větvi `task/T-10-nastroj-zaznamu` (z T-9). `scripts/records.mjs` (`overview [--type] [--open]`, `show <ID>...`, `check`, `index [--write]`) nad `DECISIONS.md`, `TASKS.md`, `SPEC.md`, `PROJECT.md` a `IDEAS.md`; příklady v kódových blocích se nečtou, CRLF se normalizuje. `check` hlídá duplicitní ID, stav a tvar úkolů, `Závisí na`/`Splňuje`, pole a stavy nápadů a otevřených otázek, fázi, odkazy `#t-N`/`#idea-N`/`#q-N`, konfliktní značky, `Schválení:` u D-9 a novějších a aktuálnost indexu; index rozhodnutí je v `DECISIONS.md` mezi značkami `records:index`. `.claude/settings.json`: `allow` jen pro `overview`, `show` a `check`. 24 testů v `tests/unit/records.test.ts` (syntetické záznamy, 16 mutací, repozitář, `allow`). Přehled všech 64 záznamů má 5 602 B, jen rozhodnutí 1 443 B (celý `DECISIONS.md` má 23 KB). Ověřeno na Linuxové kopii: `npx vitest run` (123 testů), `npx tsc --noEmit -p .`, `npm run lint`, `npm run agent:skills:check`, `node scripts/records.mjs check` (PASS, 64 záznamů); mutacemi samotného nástroje (vypnutá kontrola duplicit, indexu a čtení stavu úkolu) ověřeno, že testy selžou. Neověřeno: `allow` v běžícím Claude Code (AC-27), běh na Windows (CRLF jen v syntetickém testu).
+Stav: [x] hotovo
 
 ## T-11
 - nazev: Zeštíhlení vstupních příkazů a limit kontextu

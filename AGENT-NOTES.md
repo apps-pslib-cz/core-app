@@ -41,3 +41,8 @@ Rules:
 - `npx prisma generate` fails offline (engine checksum); copy ignored `src/generated` from the working copy instead.
 - Dirty-looking tree on the Windows mount (7 modified files) was only CRLF/LF: `git diff --ignore-cr-at-eol --stat` was empty.
 - Bytes from `npm run agent:context` compare document versions; they are not tokens.
+
+## 2026-12-02 T-10 claude-code
+- `node scripts/records.mjs overview|show|check` read records without opening whole files; `index --write` is the only writer (not pre-approved in `.claude/settings.json`).
+- Done tasks have no `nazev`; the overview title is the branch slug from the "Ve větvi `task/T-N-slug`" text, so keep that phrase in done records.
+- Fenced code blocks are masked before records are found, so examples such as `## T-N` do not count.
