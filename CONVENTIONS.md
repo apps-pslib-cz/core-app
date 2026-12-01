@@ -20,24 +20,10 @@ Tenhle soubor je mapa celku; skilly jsou podrobnosti k jedné jeho části.
 
 ## Agentní workflow
 
-`AGENTS.md` je společný zdroj instrukcí; `CLAUDE.md` je pouze Claude Code
-vstupní bod. Skills jsou kanonicky v `.agents/skills` a zrcadlí se do
-`.claude/skills`, protože jednotlivé nástroje mají odlišné nativní cesty.
-Změny skills dělej v kanonickém umístění a zrcadlo ověř přes npm příkazy
-uvedené v `AGENTS.md`.
-
-Změny stavu úkolů zjišťují nativní hooky nástrojů a zapisují přes společný
-`scripts/log-task-status.mjs` do `LOGS.md`. Log obsahuje jen čas, ID úkolu,
-přechod stavu a nástroj, který změnu zjistil; neukládá konverzace a
-nenahrazuje schválení ani testovací důkazy. Hooky Copilotu ve VS Code jsou
-ve Preview a Codex vyžaduje kontrolu/důvěru k projektovým hookům.
-
-**Příkazy, modely a jazyk.** Netriviální práci v Claude Code zahajují příkazy
-v `.claude/commands/` (`/discover-project`, `/plan-increment`, `/work-task`);
-Copilot má tenké obaly v `.github/prompts/` (D-14).
-Úkol má pole `Model:`; rutinu delegovaný subagent `task-executor`, ověření
-a evidence dělá vždy hlavní agent (D-13). Příkazy, agenti a `AGENT-NOTES.md`
-jsou anglicky, rozhodnutí, důkazy a předání česky.
+Pravidla spolupráce agentů (zdroj instrukcí, skills a jejich zrcadlo, log stavů,
+vstupní příkazy, úrovně modelů, jazyk) jsou jen v `AGENTS.md` a jejich důvody v
+D-9, D-10, D-13 a D-14; tady se neopakují. Skills se mění v `.agents/skills`
+a zrcadlo ověří `npm run agent:skills:check`.
 
 **Tohle je šablonová appka.** Konkrétní appka postavená na tomhle základu
 si tenhle soubor převezme a upraví podle svých skutečných potřeb (vlastní
@@ -46,21 +32,17 @@ role, vlastní entity v sekci "Struktura projektu", vlastní obsah
 
 ## Třída rizika
 
-Metodika (kapitola 6) řadí každou změnu do třídy A–D podle rizika a odvozuje
-z ní, co agent může dělat sám a co jen navrhnout. V tomto projektu typicky:
+Třídy A–D a postup pro ně jsou v `AGENTS.md`, sekce „Risk class“ a
+„Constraints“. Typické příklady v tomto projektu:
 
-- **A** (nízké riziko) — typo v dokumentaci, přejmenování proměnné beze
-  změny chování, úprava komentáře.
-- **B** (běžné riziko) — nová/upravená API route, komponenta, validace,
-  business pravidlo v `src/libs` — většina běžné práce na appce.
-- **C** (vyšší riziko) — nová závislost, změna autorizačního vzoru, Prisma
-  migrace, změna veřejného tvaru API, úprava `.env`/OAuth konfigurace.
-- **D** (kritické riziko) — zásah do produkčního nasazení, mazání dat,
-  force-push, změna oprávnění uživatelů.
-
-Pro C a D vždy nejdřív plán ke schválení, ne přímou implementaci — viz
-`AGENTS.md`, sekce „Risk class“ a „Constraints“ (git operace, migrace,
-závislosti).
+- **A** — typo v dokumentaci, přejmenování proměnné beze změny chování,
+  úprava komentáře.
+- **B** — nová/upravená API route, komponenta, validace, business pravidlo
+  v `src/libs`; většina běžné práce na appce.
+- **C** — nová závislost, změna autorizačního vzoru, Prisma migrace, změna
+  veřejného tvaru API, úprava `.env`/OAuth konfigurace.
+- **D** — zásah do produkčního nasazení, mazání dat, force-push, změna
+  oprávnění uživatelů.
 
 ## Obecná pravidla
 
