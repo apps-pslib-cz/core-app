@@ -147,7 +147,7 @@ nejsou součástí tohoto souboru, patří do nového `SPEC.md`.
 - [x] AC-25: Vstupní příkazy čtou záznamy přes `records.mjs` místo celých
   souborů a test hlídá limit bajtů načtených `/work-task`, `/plan-increment`
   a `/discover-project` (T-11, D-16).
-- [ ] AC-26: `/accept-task` (Claude příkaz i obal pro Copilot) zaznamená lidské
+- [x] AC-26: `/accept-task` (Claude příkaz i obal pro Copilot) zaznamená lidské
   rozhodnutí o úkolu ve stavu `[~]`; schválení v D-16 a novějších má pole
   Rozsah, Revize, Schválil a Datum a `check` je ověřuje, D-1 až D-15 mají
   volný text (T-12, D-16).

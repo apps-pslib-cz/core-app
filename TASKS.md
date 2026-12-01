@@ -69,11 +69,5 @@ Hotovo (2026-12-02): IDEA-010, AC-25, D-16. Ve větvi `task/T-11-zeshihleni-prik
 Stav: [x] hotovo
 
 ## T-12
-- nazev: Příkaz /accept-task a strukturované schválení
-Cíl: Akceptace úkolu ve stavu `[~]` jde přes `/accept-task` (Claude příkaz i obal pro Copilot); schválení D-16 a novějších má pole Rozsah, Revize, Schválil, Datum a `check` je ověřuje.
-Splňuje: AC-26
-Závisí na: T-11
-Riziko: C
-Model: silny
-Hotovo, když: příkaz nikdy nepřijme za člověka, zapíše `Akceptace` k úkolu, `check` odmítne neúplné schválení u D-16+ a toleruje volný text u D-1 až D-15, testy pokrývají příkaz i obal a mutace je shodí.
-Stav: [ ]
+Hotovo (2026-12-02): IDEA-010, AC-26, D-16. Ve větvi `task/T-12-akceptace` (z T-11). `/accept-task T-N | prirustek` (`.claude/commands/accept-task.md`, obal `.github/prompts/accept-task.prompt.md` bez shellu): předloží důkazy, zeptá se na přijmout / přijmout s výhradou / vrátit a čeká; za člověka nikdy nepřijme; zapíše `Akceptace (RRRR-MM-DD): ...` k úkolu a `Stav: [x]`, vrácený úkol přepíše do otevřené formy s `Vráceno`; přírůstek zapíše jako `D-N` se schválením v bodech. `records.mjs`: úkol `[~]` s důkazem `Hotovo (...)` má stav `akceptace`, `check` hlídá tvar `Akceptace` (jen u hotového úkolu) a od D-16 blok `Schválení` s poli Rozsah, Revize, Schválil, Datum (platné datum), D-1 až D-15 zůstávají volným textem. `AGENTS.md` (194 řádků) uvádí příkaz a blok; `context-budget` měří i `/accept-task` (24 769 B, limit 27 000). Testy: 7 nových případů v `records.test.ts`, 3 v `agentDocs.test.ts`. Ověřeno na Linuxové kopii: `npx vitest run`, `npx tsc --noEmit -p .`, `npm run lint`, `npm run agent:skills:check`, `node scripts/records.mjs check` (PASS); mutacemi (vypnutý blok schválení od D-16, povolená `Akceptace` u úkolu v akceptaci, změněná věta „never yours“, `execute` v obalu pro Copilot) ověřeno, že testy selžou. Neověřeno: běh `/accept-task` v živém Claude Code a ve VS Code s Copilotem (AC-19, AC-21, AC-27), úspora v tokenech (IDEA-008).
+Stav: [x] hotovo

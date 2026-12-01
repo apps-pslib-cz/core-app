@@ -62,5 +62,5 @@ neodvozují.
 ## IDEA-010
 - Nazev: Úspornější evidence a převzetí nástroje záznamů a akceptace z kitu
 - Navrh: Příkazy mají číst jen odkazované záznamy (`overview`, `show`) místo celých `DECISIONS.md`, `SPEC.md` a `TASKS.md`; kontrola evidence má být test, ne rada; chybí krok akceptace (`/accept-task`) a schválení má mít strukturu. Přebírá se z kolegova starter kitu bez jeho vazby na PowerShell a bez hooku při každém volání nástroje. Úsporu hlídá měřicí skript s limitem v testu. Po vyzkoušení se přenese do odvozených repozitářů (T-13, samostatně).
-- Stav: rozpracováno
+- Stav: hotovo
 - Vazby: [T-9](TASKS.md#t-9)
