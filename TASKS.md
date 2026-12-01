@@ -65,14 +65,8 @@ Hotovo (2026-12-02): IDEA-010, AC-24, D-16. Ve větvi `task/T-10-nastroj-zaznamu
 Stav: [x] hotovo
 
 ## T-11
-- nazev: Zeštíhlení vstupních příkazů a limit kontextu
-Cíl: `/discover-project`, `/plan-increment` a `/work-task` čtou záznamy přes `records.mjs`; `context-budget` počítá výstup `overview`; test hlídá limit.
-Splňuje: AC-25
-Závisí na: T-10
-Riziko: C
-Model: silny
-Hotovo, když: příkazy, obaly pro Copilot a `AGENTS.md` odpovídají novému postupu, limit v testu vychází z měření (cíl zhruba 25–30 KB pro `/work-task`), upravené testy v `agentDocs.test.ts` procházejí a mutace (návrat k celému souboru v „Load first“) test shodí.
-Stav: [ ]
+Hotovo (2026-12-02): IDEA-010, AC-25, D-16. Ve větvi `task/T-11-zeshihleni-prikazu` (z T-10). `/discover-project`, `/plan-increment` a `/work-task` čtou záznamy přes `node scripts/records.mjs overview|show` a po zápisu spouštějí `check`; analytické příkazy mají v `allowed-tools` jen tři čtecí příkazy `records.mjs` (ne holé `Bash`), bez shellu se otevře jen nadpis daného ID. `AGENTS.md` má sekci „Records“ (182 → 191 řádků, 10 556 → 11 107 B), doplněn README a skill (zrcadlo přes `npm run agent:skills:sync`). `scripts/context-budget.mjs` počítá i částečné čtení (`FILE.md#sections` 3 000 B), skutečný výstup `overview` a jedno `show` (4 000 B; obojí je předpoklad). Měření před → po: `/discover-project` 51 198 → 34 812 B, `/plan-increment` 58 079 → 28 400 B, `/work-task` 56 861 → 22 441 B (`/discover-project` zůstává vyšší, protože do `SPEC.md` píše, takže ho otevírá celý). Limity v `tests/unit/contextBudget.test.ts` (37 000, 30 000, 24 000 B) a zákaz otevírat `DECISIONS.md` a `TASKS.md` celé; 2 testy v `agentDocs.test.ts`. Ověřeno na Linuxové kopii: `npx vitest run` (127 testů), `npx tsc --noEmit -p .`, `npm run lint`, `npm run agent:skills:check`, `node scripts/records.mjs check` (PASS); mutacemi (celé `TASKS.md` a `DECISIONS.md` v „Load first“ → 57 809 B, holé `Bash` v `allowed-tools`) ověřeno, že testy selžou. Neověřeno: úspora v tokenech (`/context`, IDEA-008), chování příkazů a oprávnění v běžícím Claude Code (AC-19, AC-27), Copilot bez shellu (zpětná cesta jen textem v příkazu); `AGENTS.md` je o 551 B větší.
+Stav: [x] hotovo
 
 ## T-12
 - nazev: Příkaz /accept-task a strukturované schválení
