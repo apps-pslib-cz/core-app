@@ -75,9 +75,9 @@ describe("context budget script (D-16)", () => {
     expect(work.partsBytes).toBe(Buffer.byteLength(shown, "utf8") + 3000 + 4000);
   });
 
-  it("measures the three real entry commands", () => {
+  it("measures the four real entry commands", () => {
     const result = budget(workspaceRoot);
-    expect(result.commands.map((command) => command.name)).toEqual(["discover-project", "plan-increment", "work-task"]);
+    expect(result.commands.map((command) => command.name)).toEqual(["discover-project", "plan-increment", "work-task", "accept-task"]);
     for (const command of result.commands) {
       expect(command.total).toBeGreaterThan(result.alwaysBytes);
       expect(command.files.length + command.parts.length, command.name).toBeGreaterThan(0);
@@ -92,7 +92,7 @@ describe("context budget script (D-16)", () => {
 
   // Limits follow the measurement after T-11 (D-16) with a small margin; the
   // numbers before it were 51198 / 58079 / 56861 B. Raising a limit needs a reason.
-  const LIMITS: Record<string, number> = { "discover-project": 37000, "plan-increment": 30000, "work-task": 24000 };
+  const LIMITS: Record<string, number> = { "discover-project": 37000, "plan-increment": 30000, "work-task": 24000, "accept-task": 27000 };
 
   it("keeps the entry commands under their byte limits and off whole records files", () => {
     const result = budget(workspaceRoot);

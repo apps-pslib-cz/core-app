@@ -297,3 +297,45 @@ describe("records tool in the entry workflows (D-16)", () => {
     }
   });
 });
+
+describe("accept-task and the structured approval (D-16)", () => {
+  it("ships /accept-task for Claude Code and Copilot with the same description", () => {
+    const claude = readProjectFile(".claude/commands/accept-task.md");
+    const prompt = readProjectFile(".github/prompts/accept-task.prompt.md");
+    const block = (text: string) => /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1] ?? "";
+    const description = (text: string) => /^description:\s*(.*)$/m.exec(block(text))?.[1].replace(/^'|'$/g, "").replace(/''/g, "'");
+    expect(description(claude)).toBeTruthy();
+    expect(description(prompt)).toBe(description(claude));
+    expect(prompt).toContain(".claude/commands/accept-task.md");
+    expect(prompt.split("\n").length).toBeLessThan(40);
+    const tools = (/^tools:\s*\[(.*)\]$/m.exec(block(prompt))?.[1] ?? "").replace(/['" ]/g, "").split(",");
+    expect(tools).not.toContain("execute");
+    expect(tools).not.toContain("agent");
+    const claudeTools = (/^allowed-tools:\s*(.*)$/m.exec(block(claude))?.[1] ?? "").split(/,\s*(?![^()]*\))/);
+    expect(claudeTools).not.toContain("Bash");
+    expect(claudeTools.filter((tool) => tool.startsWith("Bash"))).toHaveLength(3);
+  });
+
+  it("never accepts on the human's behalf and records the decision in the task", () => {
+    const text = readProjectFile(".claude/commands/accept-task.md").replace(/\s+/g, " ");
+    for (const phrase of [
+      "never yours",
+      "Silence, \"pokračuj\", approving a tool prompt or green tests is not acceptance",
+      "**STOP and wait.**",
+      "přijmout s výhradou",
+      "vrátit k dopracování",
+      "Akceptace (RRRR-MM-DD): přijato, schválil",
+      "Do not edit `LOGS.md`",
+      "implementing fixes",
+    ]) {
+      expect(text, phrase).toContain(phrase);
+    }
+  });
+
+  it("is listed in AGENTS.md with the approval block, and AGENTS.md stays under 200 lines", () => {
+    const agents = readProjectFile("AGENTS.md");
+    expect(agents).toContain("`/accept-task T-N | prirustek`");
+    for (const field of ["`Rozsah`", "`Revize`", "`Schválil`", "`Datum`"]) expect(agents, field).toContain(field);
+    expect(agents.split("\n").length).toBeLessThan(200);
+  });
+});

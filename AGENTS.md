@@ -98,6 +98,8 @@ wrappers over them in `.github/prompts/` (one source); elsewhere with the
 - `/discover-project` - start or resume the specification (strong model).
 - `/plan-increment` - approved scope → decisions `D-N` and tasks `T-N` (strong).
 - `/work-task T-N` - one prepared task on a branch, with verification (model by task).
+- `/accept-task T-N | prirustek` - records the human's decision on a verified task (`[~]`,
+  state `akceptace`) or a finished increment; never accepts for the human.
 
 `PROJECT.md` holds the phase, the active increment and the open questions `Q-N`; the resume
 point belongs in the task record.
@@ -117,7 +119,8 @@ to write into it. After changing records run `node scripts/records.mjs check` (i
   decision, permission for a risky operation (class C/D, push, merge), acceptance. None
   arises from silence, green tests or a subagent's output.
 - The agent writes `Schválení:` in `DECISIONS.md` only after an explicit "yes" from the
-  human in the conversation, with scope, revision and date.
+  human in the conversation. From D-16 on it is a block of bullets `Rozsah`, `Revize`,
+  `Schválil`, `Datum` (D-1 to D-15 keep free text); `records.mjs check` verifies it.
 - **Implemented** (the change exists) ≠ **verified** (the checks demonstrably ran) ≠
   **accepted** (the human accepted the result). `[x]` in `TASKS.md` means verified, not
   accepted as a product.

@@ -19,7 +19,7 @@ import { TYPES, overview } from "./records.mjs";
 
 export const SECTION_ALLOWANCE = 3000;
 export const SHOW_ALLOWANCE = 4000;
-export const ENTRY_COMMANDS = ["discover-project", "plan-increment", "work-task"];
+export const ENTRY_COMMANDS = ["discover-project", "plan-increment", "work-task", "accept-task"];
 export const ALWAYS_LOADED = ["CLAUDE.md", "AGENTS.md"];
 
 const read = (root, relative) => readFileSync(path.join(root, relative), "utf8").replace(/\r\n/g, "\n");
