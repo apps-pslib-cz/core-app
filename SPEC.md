@@ -140,7 +140,7 @@ nejsou součástí tohoto souboru, patří do nového `SPEC.md`.
 - [x] AC-23: `scripts/context-budget.mjs` vypíše pro každý vstupní příkaz, kolik
   bajtů načítá (soubory z jeho sekce „Load first“ a vždy načtené `AGENTS.md`);
   jednotkové testy ověřují měření na syntetickém kořeni (T-9, D-16).
-- [ ] AC-24: `scripts/records.mjs` vypíše přehled záznamů D/T/AC/Q/IDEA na
+- [x] AC-24: `scripts/records.mjs` vypíše přehled záznamů D/T/AC/Q/IDEA na
   jeden řádek, vypíše záznam podle ID a `check` selže na duplicitním ID,
   neplatném stavu úkolu, rozbitém odkazu a zastaralém indexu v `DECISIONS.md`;
   testy běží nad repozitářem i nad syntetickými chybnými vstupy (T-10, D-16).
