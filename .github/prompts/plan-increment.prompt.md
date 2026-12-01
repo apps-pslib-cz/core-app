@@ -19,4 +19,7 @@ Mapping for this tool:
   them in one line, then continue. The human chooses the model in the
   picker; this file does not pin a model id because ids differ by plan and
   change.
-- No terminal: the workflow has no shell step. Do not run commands.
+- No terminal: do not run commands. Where the workflow says to run
+  `node scripts/records.mjs overview|show|check`, open the records file
+  instead and read only the heading or bullet of the ID you need; say in the
+  handover that the records check was not run.

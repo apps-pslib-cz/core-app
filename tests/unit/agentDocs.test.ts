@@ -288,4 +288,12 @@ describe("records tool in the entry workflows (D-16)", () => {
     }
     expect(readProjectFile(".agents/skills/agentic-engineering/SKILL.md")).toContain("scripts/records.mjs");
   });
+
+  it("gives the shell-less Copilot wrappers a fallback instead of forbidding records.mjs silently", () => {
+    for (const name of ["discover-project", "plan-increment"]) {
+      const wrapper = readProjectFile(`.github/prompts/${name}.prompt.md`);
+      expect(wrapper, name).toContain("node scripts/records.mjs overview|show|check");
+      expect(wrapper, name).toContain("records check was not run");
+    }
+  });
 });
