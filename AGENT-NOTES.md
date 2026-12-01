@@ -51,3 +51,8 @@ Rules:
 - Command frontmatter `allowed-tools` takes `Bash(node scripts/records.mjs overview:*)`-style entries; a bare `Bash` would give the analysis commands a full shell (test forbids it).
 - `npm run agent:context` counts `FILE.md#sections` as 3000 B and one `records.mjs show` as 4000 B: assumptions, not measurements. Real reads of whole files and `overview` output are exact.
 - Copilot analysis wrappers have no `execute`; the commands tell them to open the heading of the ID instead.
+
+## 2026-12-02 T-12 claude-code
+- A verified task waiting for the human is `Stav: [~]` plus the `Hotovo (date)` text; `records.mjs overview` shows it as `akceptace`. Returning it means rewriting to the open form (`- nazev:`, `Hotovo, když:`), otherwise `check` fails.
+- Structured `Schválení:` (bullets Rozsah, Revize, Schválil, Datum) is required from D-16; D-1 to D-15 stay free text (`LAST_FREE_TEXT_APPROVAL` in `scripts/records.mjs`).
+- Mutation testing the docs tests (change one sentence, expect a failure) caught a stale "no terminal" line in the Copilot wrappers.

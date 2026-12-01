@@ -27,6 +27,9 @@ const MODELS = ["silny", "stredni", "lehky"];
 const RISKS = ["A", "B", "C", "D"];
 // D-1 to D-8 predate the "Schválení:" line (introduced with D-9); later ones must have it.
 const LAST_DECISION_WITHOUT_APPROVAL = 8;
+// D-1 to D-15 record the approval as free text; from D-16 on it is a block (see approvalFields).
+const LAST_FREE_TEXT_APPROVAL = 15;
+const APPROVAL_FIELDS = ["Rozsah", "Revize", "Schválil", "Datum"];
 
 const readText = (root, file) =>
   existsSync(path.join(root, file)) ? readFileSync(path.join(root, file), "utf8").replace(/\r\n/g, "\n") : null;
@@ -59,9 +62,19 @@ function approval(text) {
   const line = /^Schválení:(.*)$/m.exec(text);
   if (!line) return "bez-schvaleni";
   const rest = line[1].trim();
-  if (rest === "" && /^Schválení:\s*\n- Rozsah:/m.test(text)) return "schvaleno";
+  if (rest === "" && /^Schválení:[ \t]*\n- /m.test(text)) return "schvaleno";
   if (/^čeká/i.test(rest)) return "ceka";
   return rest === "" ? "bez-schvaleni" : "schvaleno";
+}
+
+/** What is wrong with the structured `Schválení:` block of a decision (empty list = fine). */
+export function approvalProblems(text) {
+  const block = /^Schválení:[ \t]*\n((?:- .*\n?)+)/m.exec(text)?.[1];
+  if (!block) return ["free text instead of a block"];
+  const values = Object.fromEntries([...block.matchAll(/^- ([^:]+): (.*)$/gm)].map((match) => [match[1].trim(), match[2].trim()]));
+  const problems = APPROVAL_FIELDS.filter((name) => !values[name]).map((name) => `missing ${name}`);
+  if (values.Datum && !/^\d{4}-\d{2}-\d{2}$/.test(values.Datum)) problems.push("Datum is not RRRR-MM-DD");
+  return problems;
 }
 
 export function parseRecords(root) {
@@ -86,7 +99,9 @@ export function parseRecords(root) {
   const tasks = readText(root, FILES.T) ?? "";
   for (const slice of headingSlices(tasks, /^## (T-\d+)$/gm)) {
     const marker = /^Stav: \[(.)\]/m.exec(slice.text)?.[1];
-    const state = TASK_STATES[marker] ?? "invalid";
+    let state = TASK_STATES[marker] ?? "invalid";
+    // `[~]` with the "Hotovo (date)" evidence is a verified task waiting for the human (/accept-task).
+    if (state === "wip" && /^Hotovo \(\d{4}-\d{2}-\d{2}\):/m.test(slice.text)) state = "akceptace";
     let title = field(slice.text, "nazev");
     if (!title) {
       const done = /^Hotovo \(\d{4}-\d{2}-\d{2}\): (.*)$/m.exec(slice.text)?.[1] ?? "";
@@ -163,9 +178,14 @@ export function check(root) {
     const { id, text, state } = record;
     if (state === "invalid") fails.push(`${id}: missing or invalid "Stav: [ |~|!|x]"`);
     if (state === "done" && !/^## T-\d+\nHotovo \(\d{4}-\d{2}-\d{2}\): .+/.test(text)) fails.push(`${id}: done task must start with "Hotovo (RRRR-MM-DD): ..."`);
-    if (state !== "done" && state !== "invalid") {
+    if (state !== "done" && state !== "invalid" && state !== "akceptace") {
       if (!field(text, "nazev")) fails.push(`${id}: open task needs "- nazev:"`);
       if (!/^Hotovo, když: .+/m.test(text)) fails.push(`${id}: open task needs "Hotovo, když:"`);
+    }
+    const acceptance = /^Akceptace \(.*$/m.exec(text)?.[0];
+    if (acceptance !== undefined) {
+      if (state !== "done") fails.push(`${id}: "Akceptace" belongs only to a done task`);
+      else if (!/^Akceptace \(\d{4}-\d{2}-\d{2}\): přijato( s výhradou)?, schválil \S.*$/.test(acceptance)) fails.push(`${id}: "Akceptace (RRRR-MM-DD): přijato[ s výhradou], schválil <kdo>." is malformed`);
     }
     const risk = /^Riziko: (.+)$/m.exec(text)?.[1].trim();
     if (risk && !RISKS.includes(risk)) fails.push(`${id}: Riziko "${risk}" is not A-D`);
@@ -189,6 +209,10 @@ export function check(root) {
   for (const record of records.filter((r) => r.type === "D")) {
     if (!record.title) fails.push(`${record.id}: heading has no title`);
     if (record.state === "bez-schvaleni") fails.push(`${record.id}: no "Schválení:" line (only D-1 to D-${LAST_DECISION_WITHOUT_APPROVAL} may lack it)`);
+    if (idNumber(record.id) > LAST_FREE_TEXT_APPROVAL && record.state === "schvaleno") {
+      const problems = approvalProblems(record.text);
+      if (problems.length) fails.push(`${record.id}: Schválení needs ${APPROVAL_FIELDS.join(", ")} as bullets (${problems.join("; ")})`);
+    }
   }
 
   const phase = /^- Fáze: `([^`]+)`/m.exec(texts.Q ?? "")?.[1];

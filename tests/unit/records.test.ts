@@ -65,6 +65,10 @@ Riziko: B
 Model: stredni
 Hotovo, když: test projde.
 Stav: [~]
+
+## T-3
+Hotovo (2026-01-05): IDEA-001. Ve větvi \`task/T-3-treti-krok\`. Čeká na přijetí člověkem.
+Stav: [~]
 `,
   "SPEC.md": `# Specifikace
 
@@ -122,17 +126,19 @@ describe("records.mjs overview and show (D-16)", () => {
   it("lists records one per line, ignoring examples in code blocks", () => {
     const { stdout } = run(fixture(), "overview");
     const lines = stdout.trim().split("\n");
-    expect(lines.map((line) => line.split(" | ")[0])).toEqual(["D-1", "D-9", "D-17", "T-1", "T-2", "AC-1", "AC-2", "Q-1", "IDEA-001"]);
+    expect(lines.map((line) => line.split(" | ")[0])).toEqual(["D-1", "D-9", "D-17", "T-1", "T-2", "T-3", "AC-1", "AC-2", "Q-1", "IDEA-001"]);
     expect(stdout).not.toContain("T-99");
     expect(lines.find((line) => line.startsWith("D-17"))).toBe("D-17 | ceka | Třetí rozhodnutí | s pipou (2026-02-03)");
     expect(lines.find((line) => line.startsWith("T-1 "))).toBe("T-1 | done | prvni krok");
     expect(lines.find((line) => line.startsWith("T-2 "))).toBe("T-2 | wip | Druhý úkol");
+    // `[~]` with the Hotovo evidence waits for the human (/accept-task).
+    expect(lines.find((line) => line.startsWith("T-3 "))).toBe("T-3 | akceptace | treti krok");
   });
 
   it("filters by type and hides closed records with --open", () => {
     const root = fixture();
-    expect(run(root, "overview", "--type", "T,AC").stdout.trim().split("\n").map((line) => line.split(" | ")[0])).toEqual(["T-1", "T-2", "AC-1", "AC-2"]);
-    expect(run(root, "overview", "--open").stdout.trim().split("\n").map((line) => line.split(" | ")[0])).toEqual(["D-17", "T-2", "AC-2", "Q-1"]);
+    expect(run(root, "overview", "--type", "T,AC").stdout.trim().split("\n").map((line) => line.split(" | ")[0])).toEqual(["T-1", "T-2", "T-3", "AC-1", "AC-2"]);
+    expect(run(root, "overview", "--open").stdout.trim().split("\n").map((line) => line.split(" | ")[0])).toEqual(["D-17", "T-2", "T-3", "AC-2", "Q-1"]);
     expect(run(root, "overview", "--type", "X").status).toBe(2);
   });
 
@@ -176,6 +182,12 @@ describe("records.mjs check (D-16)", () => {
     ["a decision after D-8 without approval", { "DECISIONS.md": (t) => t.replace("Schválení: uživatel v chatu dne 2026-01-02.\n", "") }, "D-9: no"],
     ["a stale decision index", { "DECISIONS.md": (t) => t.replace("## D-9 Druhé rozhodnutí", "## D-9 Přejmenované rozhodnutí") }, "index is stale"],
     ["merge conflict markers", { "SPEC.md": (t) => `${t}\n<<<<<<< HEAD\nx\n>>>>>>> branch\n` }, "merge conflict"],
+    ["a malformed Akceptace line", { "TASKS.md": (t) => t.replace("Ověřeno.\nStav: [x]", "Ověřeno.\nAkceptace (2026-01-04): ok.\nStav: [x]") }, "T-1: \"Akceptace"],
+    ["an Akceptace line on a task still awaiting acceptance", { "TASKS.md": (t) => t.replace("člověkem.\nStav: [~]", "člověkem.\nAkceptace (2026-01-06): přijato, schválil Jana.\nStav: [~]") }, "T-3: \"Akceptace\" belongs only"],
+    ["a returned task left in the done form", { "TASKS.md": (t) => t.replace("člověkem.\nStav: [~]", "člověkem.\nStav: [ ]") }, "T-3: open task needs"],
+    ["a free-text approval after D-15", { "DECISIONS.md": (t) => t.replace("Schválení: čeká na schválení.", "Schválení: uživatel v chatu dne 2026-02-03.") }, "D-17: Schválení needs"],
+    ["an incomplete approval block", { "DECISIONS.md": (t) => t.replace("Schválení: čeká na schválení.", "Schválení:\n- Rozsah: vše\n- Revize: abc123\n- Datum: 2026-02-03") }, "missing Schválil"],
+    ["an approval block with a bad date", { "DECISIONS.md": (t) => t.replace("Schválení: čeká na schválení.", "Schválení:\n- Rozsah: vše\n- Revize: abc123\n- Schválil: Jana\n- Datum: 3. 2. 2026") }, "Datum is not"],
   ];
 
   it.each(mutations)("fails on %s", (_name, overrides, expected) => {
@@ -183,6 +195,16 @@ describe("records.mjs check (D-16)", () => {
     expect(result.status).toBe(1);
     expect(result.stdout).toContain(expected);
     expect(result.stdout).toContain("records check: FAIL");
+  });
+
+  it("accepts a complete approval block and a valid Akceptace line", () => {
+    const root = fixture({
+      "DECISIONS.md": (t) => t.replace("Schválení: čeká na schválení.", "Schválení:\n- Rozsah: vše\n- Revize: abc123\n- Schválil: Jana\n- Datum: 2026-02-03"),
+      "TASKS.md": (t) => t.replace("Ověřeno.\nStav: [x]", "Ověřeno.\nAkceptace (2026-01-04): přijato s výhradou, schválil Jana. Výhrada: x.\nStav: [x]"),
+    });
+    const result = run(root, "check");
+    expect(result.stdout).toContain("records check: PASS");
+    expect(run(root, "overview", "--type", "D").stdout).toContain("D-17 | schvaleno |");
   });
 
   it("regenerates the index idempotently and keeps CRLF line endings", () => {
