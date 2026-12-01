@@ -46,3 +46,8 @@ Rules:
 - `node scripts/records.mjs overview|show|check` read records without opening whole files; `index --write` is the only writer (not pre-approved in `.claude/settings.json`).
 - Done tasks have no `nazev`; the overview title is the branch slug from the "Ve větvi `task/T-N-slug`" text, so keep that phrase in done records.
 - Fenced code blocks are masked before records are found, so examples such as `## T-N` do not count.
+
+## 2026-12-02 T-11 claude-code
+- Command frontmatter `allowed-tools` takes `Bash(node scripts/records.mjs overview:*)`-style entries; a bare `Bash` would give the analysis commands a full shell (test forbids it).
+- `npm run agent:context` counts `FILE.md#sections` as 3000 B and one `records.mjs show` as 4000 B: assumptions, not measurements. Real reads of whole files and `overview` output are exact.
+- Copilot analysis wrappers have no `execute`; the commands tell them to open the heading of the ID instead.

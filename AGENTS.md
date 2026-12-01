@@ -102,6 +102,15 @@ wrappers over them in `.github/prompts/` (one source); elsewhere with the
 `PROJECT.md` holds the phase, the active increment and the open questions `Q-N`; the resume
 point belongs in the task record.
 
+## Records
+
+Read records with `node scripts/records.mjs overview [--type D,T,AC,Q,IDEA] [--open]` (one line
+each) and `node scripts/records.mjs show <ID>...` (one record) instead of opening
+`DECISIONS.md`, `TASKS.md`, `SPEC.md`, `PROJECT.md` or `IDEAS.md` whole; open a whole file only
+to write into it. After changing records run `node scripts/records.mjs check` (it must end with
+`PASS`); after adding or renaming a decision run `node scripts/records.mjs index --write` first.
+`npm run agent:context` shows how many bytes each entry command loads.
+
 ## Consent and evidence
 
 - Consents do not substitute for each other: documentation write, scope approval, technical

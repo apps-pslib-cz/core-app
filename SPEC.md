@@ -144,7 +144,7 @@ nejsou součástí tohoto souboru, patří do nového `SPEC.md`.
   jeden řádek, vypíše záznam podle ID a `check` selže na duplicitním ID,
   neplatném stavu úkolu, rozbitém odkazu a zastaralém indexu v `DECISIONS.md`;
   testy běží nad repozitářem i nad syntetickými chybnými vstupy (T-10, D-16).
-- [ ] AC-25: Vstupní příkazy čtou záznamy přes `records.mjs` místo celých
+- [x] AC-25: Vstupní příkazy čtou záznamy přes `records.mjs` místo celých
   souborů a test hlídá limit bajtů načtených `/work-task`, `/plan-increment`
   a `/discover-project` (T-11, D-16).
 - [ ] AC-26: `/accept-task` (Claude příkaz i obal pro Copilot) zaznamená lidské
