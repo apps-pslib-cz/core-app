@@ -14,6 +14,7 @@
     "test:unit:coverage": "vitest --coverage",
     "agent:skills:sync": "node scripts/sync-agent-skills.mjs --sync",
     "agent:skills:check": "node scripts/sync-agent-skills.mjs --check",
+    "agent:context": "node scripts/context-budget.mjs",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:headed": "playwright test --headed",
