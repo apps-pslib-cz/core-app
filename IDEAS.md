@@ -58,3 +58,9 @@ neodvozují.
 - Navrh: V `main` obsahuje `SISTER-REPOS.md` šest commitnutých konfliktních bloků z merge `c3c16ce` (značky `<<<<<<<`/`=======`/`>>>>>>>`) a čísla S-36 až S-39 jsou každé použité dvakrát pro různé záznamy (souběžné zápisy z více repozitářů). Rozhodnout obsah každého konfliktu, přečíslovat duplicity (pozor na odkazy `S-N` v kódu a záznamech odvozených repozitářů) a zvážit test, který konfliktní značky a duplicitní `S-N` odhalí. Nalezeno při T-8.
 - Stav: nový
 - Vazby: žádné
+
+## IDEA-010
+- Nazev: Úspornější evidence a převzetí nástroje záznamů a akceptace z kitu
+- Navrh: Příkazy mají číst jen odkazované záznamy (`overview`, `show`) místo celých `DECISIONS.md`, `SPEC.md` a `TASKS.md`; kontrola evidence má být test, ne rada; chybí krok akceptace (`/accept-task`) a schválení má mít strukturu. Přebírá se z kolegova starter kitu bez jeho vazby na PowerShell a bez hooku při každém volání nástroje. Úsporu hlídá měřicí skript s limitem v testu. Po vyzkoušení se přenese do odvozených repozitářů (T-13, samostatně).
+- Stav: rozpracováno
+- Vazby: [T-9](TASKS.md#t-9)
