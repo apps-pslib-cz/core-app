@@ -457,7 +457,7 @@ a `:167` (BCC varianta).
 Oprava: návrh - hodnoty escapovat (nebo šablony e-mailů vykreslovat
 enginem dokumentů s escapováním, D-56 v `internship-v5-app`); test
 s hodnotou `<a href=...>`.
-Stav: core-app [-] · projects-v1-app [x] · internship-v5-app [-] (notifikace zatím nemá; při převzetí IDEA-031 bez této chyby) · evaluation-v1-app [?]
+Stav: core-app [-] · projects-v1-app [x] · internship-v5-app [-] (notifikace zatím nemá; při převzetí IDEA-031 bez této chyby) · evaluation-v1-app [-] (e-mailové notifikace nemá, 2026-12-03)
 Opraveno v `projects-v1-app` (T-71, 2026-11-21): nové `escapeHtml()`
 (escapuje `& < > " '` v hodnotě) a `escapeRegExp()` (escapuje klíč
 šablony) v `graphMailSender.ts` - zapojeno do obou funkcí
@@ -484,7 +484,7 @@ Místo: `projects-v1-app` `src/libs/notifications/graphMailSender.ts`
 Oprava: návrh - apostrof v hodnotě zdvojit (`'` → `''`, pravidlo OData)
 a e-mail předem ověřit Zodem; lépe posílat z jedné pevné odesílací
 schránky (`/users/{sender}/sendMail`) a příjemce do filtru nedávat vůbec.
-Stav: core-app [-] · projects-v1-app [x] (nižší dopad, než popsáno) · internship-v5-app [-] (při převzetí IDEA-031 bez této chyby) · evaluation-v1-app [?]
+Stav: core-app [-] · projects-v1-app [x] (nižší dopad, než popsáno) · internship-v5-app [-] (při převzetí IDEA-031 bez této chyby) · evaluation-v1-app [-] (Microsoft Graph nepoužívá, 2026-12-03)
 Opraveno v `projects-v1-app` (T-71, 2026-11-21): nové
 `escapeODataLiteral()` (`'` → `''`, pravidlo OData) v `getUserIdByEmail`.
 **Pozor k popisu výš** - ověřeno čtením: `getUserIdByEmail` má v týhle
@@ -512,7 +512,7 @@ Místo: `projects-v1-app` `package.json` (`"@azure/identity": "4.13.3"`).
 Oprava (`internship-v5-app`, T-90, 2026-11-22): `@azure/identity@4.14.1`
 přesně + `serverExternalPackages`; audit zpět na 3 známé nálezy (Prisma
 `effect`), `npx next build` prošel.
-Stav: core-app [-] · projects-v1-app [ ] · internship-v5-app [x] · evaluation-v1-app [?]
+Stav: core-app [-] · projects-v1-app [ ] · internship-v5-app [x] · evaluation-v1-app [-] (`@azure/identity` nemá, 2026-12-03)
 
 ### S-45 `DetailPageLayout`: karta přes celou šířku a obsah mezi titulkem a kartami (2026-11-26)
 Popis: Není chyba - rozšíření společné komponenty (návrh přesunu do šablony
@@ -544,5 +544,41 @@ Oprava: zatím žádná - nalezeno při T-8 mimo jeho rozsah. Návrh: `next`
 a `eslint-config-next` na ≥16.4.5 (k 2026-11-26 dostupná 16.4.6), spodní
 hranici v `package.json` zvednout, ověřit nainstalovanou verzi, `npm audit
 --omit=dev`, tsc, vitest, `next build`.
-Stav: core-app [ ] · projects-v1-app [?] · internship-v5-app [?] · evaluation-v1-app [?]
+Stav: core-app [ ] · projects-v1-app [?] · internship-v5-app [?] · evaluation-v1-app [x]
+- evaluation-v1-app (2026-11-17, T-87): `next` a `eslint-config-next` 16.4.6, `npm audit --omit=dev` 0 nálezů, celá e2e a `next build` zelené.
 
+### S-47 `records.mjs` nezná archiv úkolů ani písmenná ID kritérií (2026-12-03)
+Popis: odvozené appky převzaly `scripts/records.mjs` (D-16) a musely ho
+rozšířit: `internship-v5-app` drží hotové úkoly v `TASKS-archive.md` (jeho
+D-72) a kritéria má s písmennou předponou (`AC-I4`). Bez úprav nástroj
+archivované úkoly nevidí a odkazy do archivu hlásí jako chybné.
+Místo: `scripts/records.mjs`, `tests/unit/records.test.ts`.
+Oprava: návrh - převzít rozšíření z `internship-v5-app` (T-119): volitelný
+`TASK_ARCHIVE`, čtení úkolů z obou souborů, pravidla „hotový úkol patří do
+archivu“ a „archiv drží jen hotové“, kontrola, že odkaz míří do souboru, kde
+úkol je, a regulární výrazy `AC-[A-Z]*\d+`. Konstanty schválení zůstávají
+v každé appce vlastní.
+Stav: core-app [ ] · projects-v1-app [?] · internship-v5-app [x] · evaluation-v1-app [x]
+- evaluation-v1-app (2026-12-03, T-95, D-40): jiná rozšíření - archiv úkolů ani písmenná AC nemá, ale úkoly píše `### T-N Název` pod etapami a má ID s písmenem (`T-6a`); skript čte `^#{2,3} T-\d+[a-z]?`, název z nadpisu, `Hotovo (datum)` kdekoli v záznamu a volitelný `scripts/records.config.json` (prahy schválení D-29/D-39, staré úkoly do T-94 jen se `Stav`). Návrh pro šablonu: konfigurace místo konstant, aby šel skript převzít beze změny; testy `records.mjs in evaluation-v1-app format` v `tests/unit/records.test.ts`.
+
+### S-48 `agentDocs.test.ts` odmítá úkol ve stavu akceptace (2026-12-03)
+Popis: test „keeps task IDs … with explicit task names“ chce u každého úkolu
+bez `Stav: [x]` řádek `- nazev:`. Ověřený úkol čekající na člověka (D-16,
+T-12: `Stav: [~]` s textem `Hotovo (…)`, `records.mjs` ho ukáže jako
+`akceptace`) ho ale nemá, takže první úkol v akceptaci shodí testy.
+Nalezeno v `internship-v5-app` (T-120).
+Místo: `tests/unit/agentDocs.test.ts`.
+Oprava: pro `Stav: [~]` začínající `Hotovo (` vyžadovat tvar
+`Hotovo (RRRR-MM-DD): …` místo `- nazev:` (v `internship-v5-app` hotovo).
+Stav: core-app [ ] · projects-v1-app [?] · internship-v5-app [x] · evaluation-v1-app [-] (`agentDocs.test.ts` nemá; `agentRules.test.ts` `- nazev:` nevyžaduje, 2026-12-03)
+
+### S-49 `Permissions-Policy` zakazuje zápis do schránky (2026-12-15)
+Popis: hlavička v `next.config.ts` obsahuje `clipboard-write=()`, takže
+prohlížeč zakáže `navigator.clipboard.writeText` i na vlastní doméně a
+tlačítka „Kopírovat“ (Mantine `CopyButton`) tiše nic nezkopírují. Nalezeno
+v `internship-v5-app` (T-156) na produkci; v šabloně stejný řetězec.
+Místo: `next.config.ts` (hlavička `Permissions-Policy`) - `core-app`,
+odvozené repozitáře neověřeny.
+Oprava: `clipboard-write=(self)` (v `internship-v5-app` hotovo, ověřeno
+hlavičkou na `next start`).
+Stav: core-app [ ] · projects-v1-app [?] · internship-v5-app [x] · evaluation-v1-app [?]
