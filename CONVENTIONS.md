@@ -176,8 +176,9 @@ vždy na API route, nikdy jen na klientovi.
   souboru.
 - Spouští se Vitestem (`npx vitest run`), e2e testy Playwrightem
   (`tests/e2e`, OAuth-závislé testy se mimo lokál přeskakují).
-- Po každé netriviální změně spusť celou sadu, ne jen soubory, co se zdají
-  related — vzájemné závislosti (typy, sdílené utility) bývají nečekané.
+- Během práce stačí test, který pokrývá měněnou část; celá sada se spouští
+  jednou, když je změna hotová (`AGENTS.md`, sekce „Workflow“). Vynechat ji
+  nejde — vzájemné závislosti (typy, sdílené utility) bývají nečekané.
 
 ## Chyby a logování
 

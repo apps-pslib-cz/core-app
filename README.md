@@ -57,8 +57,8 @@ synchronizace avatarů a aktivity z OAuth serveru) přepsaná na
 `@tanstack/react-query`, chybové stránky, admin logy, footer stránky,
 agentická infrastruktura pro Claude Code, GitHub Copilot a Codex
 (`AGENTS.md`, `.agents/skills`, vstupní příkazy `/discover-project`,
-`/plan-increment`, `/work-task` (Claude Code, pro Copilot obaly v `.github/prompts`)
-a subagent `task-executor`,
+`/plan-increment`, `/work-task`, `/accept-task` (Claude Code, pro Copilot obaly
+v `.github/prompts`) a subagenti `task-executor` a `nextjs-app-reviewer`,
 nativní hook konfigurace, `LOGS.md`, `AGENT-NOTES.md`, `PROJECT.md` a
 projektové záznamy v `SPEC.md`/`TASKS.md`/`DECISIONS.md`/`IDEAS.md`),
 deployment skripty a návod (`scripts/`, `docs/deployment.md`).

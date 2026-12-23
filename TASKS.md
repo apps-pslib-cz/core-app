@@ -84,7 +84,7 @@ Závisí na: T-14
 Riziko: B
 Model: silny
 Hotovo, když: `npx vitest run`, `npm run agent:skills:check` a `node scripts/records.mjs check` projdou a `npm run agent:context` ukáže menší `AGENTS.md`.
-Stav: [ ]
+Stav: [~]
 
 ## T-16
 - nazev: Metodika 4.3 a limity velikosti

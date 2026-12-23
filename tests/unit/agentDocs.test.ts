@@ -379,4 +379,24 @@ describe("instructions for the 5.6 models (D-17)", () => {
     expect(text).toContain("run the full set once");
     expect(flat(".claude/agents/task-executor.md")).toContain("not the full test suite");
   });
+
+  it("asks for one full run of the checks, in every place that mentions them", () => {
+    const agents = flat("AGENTS.md");
+    expect(agents).toContain("once, when the change is finished");
+    expect(agents).not.toContain("After every non-trivial change run");
+    expect(flat("CONVENTIONS.md")).not.toContain("Po každé netriviální změně spusť celou sadu");
+  });
+
+  it("does not send the agent to read the whole methodology or whole records files", () => {
+    expect(flat("AGENTS.md")).not.toMatch(/follow its procedure/);
+    const skill = flat(".agents/skills/agentic-engineering/SKILL.md");
+    expect(skill).not.toMatch(/Read `AGENTS\.md`, `SPEC\.md`/);
+    for (const command of ["/discover-project", "/plan-increment", "/work-task", "/accept-task"]) {
+      expect(skill, command).toContain(command);
+    }
+  });
+
+  it("looks for the Next.js proxy file in the authorization review", () => {
+    expect(readProjectFile(".agents/skills/nextjs-api-authz-review/SKILL.md")).toContain("`proxy.ts`");
+  });
 });
