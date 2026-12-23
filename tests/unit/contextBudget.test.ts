@@ -92,10 +92,13 @@ describe("context budget script (D-16)", () => {
 
   // Limits follow the measurement after T-11 (D-16) with a small margin; the
   // numbers before it were 51198 / 58079 / 56861 B. Raising a limit needs a reason.
-  const LIMITS: Record<string, number> = { "discover-project": 37000, "plan-increment": 30000, "work-task": 24000, "accept-task": 27000 };
+  const LIMITS: Record<string, number> = { "discover-project": 37000, "plan-increment": 30000, "work-task": 24000, "accept-task": 26000 };
+  // CLAUDE.md + AGENTS.md load in every session (11 111 B after T-15, D-17).
+  const ALWAYS_LIMIT = 11500;
 
   it("keeps the entry commands under their byte limits and off whole records files", () => {
     const result = budget(workspaceRoot);
+    expect(result.alwaysBytes).toBeLessThanOrEqual(ALWAYS_LIMIT);
     for (const command of result.commands) {
       expect(command.total, `${command.name}: ${command.total} B`).toBeLessThanOrEqual(LIMITS[command.name]);
       const whole = command.files.map((file) => file.path);

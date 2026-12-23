@@ -1,6 +1,7 @@
 ---
 description: Record the human decision on a task awaiting acceptance (verified, `[~]`) or on a finished increment; never accepts on the human's behalf
 argument-hint: '[T-N ...] | prirustek'
+disable-model-invocation: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash(node scripts/records.mjs overview:*), Bash(node scripts/records.mjs show:*), Bash(node scripts/records.mjs check:*)
 ---
 
@@ -14,7 +15,7 @@ decides; you do not decide, fix or implement.
 Talk to the human in **Czech**; write project documents in Czech; IDs and
 slugs ASCII. Invocation argument: `$ARGUMENTS`.
 
-## Load first (actually open these files)
+## Load first
 
 Read records through `scripts/records.mjs` (one line per record, or one record
 by ID); open a whole records file only to write into it. Without a shell, open
@@ -45,7 +46,7 @@ cover the current worktree, say so.
 Then ask for an explicit decision per task: **přijmout**, **přijmout
 s výhradou** (name the reservation) or **vrátit k dopracování** (name why).
 Silence, "pokračuj", approving a tool prompt or green tests is not
-acceptance. **STOP and wait.**
+acceptance. End your turn here and wait for the answer.
 
 ## Record the decision
 

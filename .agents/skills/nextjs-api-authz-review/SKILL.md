@@ -13,7 +13,7 @@ Audit a Next.js application's API surface (App Router route handlers, Pages Rout
 - App Router route handlers: `app/**/route.{ts,js}`
 - Pages Router API routes: `pages/api/**/*.{ts,js}`
 - Server Actions: files/functions with `'use server'`, action files (e.g. `actions.ts`), inline actions inside components
-- Middleware: `middleware.ts`/`.js` at the project root — note its `matcher` config carefully, it silently gates (or fails to gate) whole route groups
+- Proxy (Next.js 16+, formerly middleware): `proxy.ts`/`.js`, in older apps `middleware.ts`/`.js`, at the project root or in `src/` — note its `matcher` config carefully, it silently gates (or fails to gate) whole route groups. "Middleware" below means either file
 - tRPC routers if present (`server/api/routers/**`, `appRouter`) — procedures are API surface too
 - Use Glob/Grep to enumerate first; don't try to read the whole tree blindly on a large codebase
 

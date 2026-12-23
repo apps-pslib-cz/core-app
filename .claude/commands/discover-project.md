@@ -2,19 +2,23 @@
 description: Start or resume product discovery for an app built on this template (writes SPEC.md, PROJECT.md; no code)
 argument-hint: '[known facts about the product | continue]'
 model: opus
+disable-model-invocation: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash(node scripts/records.mjs overview:*), Bash(node scripts/records.mjs show:*), Bash(node scripts/records.mjs check:*)
 ---
 
 # Discover project
 
-Analysis step: run it on the strong model tier (see `AGENTS.md`, "Model tiers and language").
+Analysis step for the strong model tier (see `AGENTS.md`, "Model tiers and
+language"). The `model:` field above covers only the first turn, and this is a
+conversation: if the session itself runs on a weaker model, ask the human once
+to switch it (`/model opus` in Claude Code), then continue.
 
 ## Language
 
 Talk to the human in **Czech**. Write project documents in Czech. Keep IDs
 and state slugs ASCII. Invocation argument: `$ARGUMENTS`.
 
-## Load first (actually open these files)
+## Load first
 
 Read records through `scripts/records.mjs` (one line per record, or one record by
 ID) and open a whole records file only to write into it. Without a shell, open

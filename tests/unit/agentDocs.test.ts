@@ -208,7 +208,7 @@ describe("entry commands, model tiers and agent notes (D-13)", () => {
         expect(tools).toEqual(expect.arrayContaining(["agent", "execute", "edit"]));
         expect(prompt).toContain("runSubagent");
       } else {
-        // Analytické postupy nemají shell (stejně jako allowed-tools u Claude příkazu).
+        // Analytické postupy nemají v Copilotu shell (pole tools tu nástroje omezuje).
         expect(tools).not.toContain("execute");
         expect(tools).not.toContain("agent");
       }
@@ -266,7 +266,9 @@ describe("records tool in the entry workflows (D-16)", () => {
     "Bash(node scripts/records.mjs check:*)",
   ];
 
-  it("lets the analysis commands run only the read-only records commands", () => {
+  // `allowed-tools` jen předem povoluje, nic nezakazuje (D-17): test hlídá, co
+  // analytický příkaz spustí bez dotazu, ne co smí spustit vůbec.
+  it("pre-approves only the read-only records commands for the analysis commands", () => {
     for (const name of ["discover-project", "plan-increment"]) {
       const block = /^---\n([\s\S]*?)\n---\n/.exec(readProjectFile(`.claude/commands/${name}.md`))?.[1] ?? "";
       const tools = (/^allowed-tools:\s*(.*)$/m.exec(block)?.[1] ?? "").split(/,\s*(?![^()]*\))/);
@@ -321,7 +323,7 @@ describe("accept-task and the structured approval (D-16)", () => {
     for (const phrase of [
       "never yours",
       "Silence, \"pokračuj\", approving a tool prompt or green tests is not acceptance",
-      "**STOP and wait.**",
+      "End your turn here and wait for the answer.",
       "přijmout s výhradou",
       "vrátit k dopracování",
       "Akceptace (RRRR-MM-DD): přijato, schválil",
@@ -337,5 +339,66 @@ describe("accept-task and the structured approval (D-16)", () => {
     expect(agents).toContain("`/accept-task T-N | prirustek`");
     for (const field of ["`Rozsah`", "`Revize`", "`Schválil`", "`Datum`"]) expect(agents, field).toContain(field);
     expect(agents.split("\n").length).toBeLessThan(200);
+  });
+});
+
+describe("instructions for the 5.6 models (D-17)", () => {
+  const meta = (file: string): Record<string, string> => {
+    const block = /^---\n([\s\S]*?)\n---\n/.exec(readProjectFile(file))?.[1] ?? "";
+    return Object.fromEntries([...block.matchAll(/^([a-z-]+):\s*(.*)$/gm)].map((m) => [m[1], m[2].trim()]));
+  };
+  const flat = (file: string) => readProjectFile(file).replace(/\s+/g, " ");
+
+  it("sets effort explicitly where the default is not wanted", () => {
+    expect(meta(".claude/commands/plan-increment.md").effort).toBe("high");
+    expect(meta(".claude/agents/nextjs-app-reviewer.md").effort).toBe("high");
+    expect(meta(".claude/agents/task-executor.md").effort).toBe("medium");
+  });
+
+  it("lets only the human start the analysis and acceptance commands", () => {
+    for (const name of ["discover-project", "plan-increment", "accept-task"]) {
+      expect(meta(`.claude/commands/${name}.md`)["disable-model-invocation"], name).toBe("true");
+    }
+    // Hlavička `model:` platí jen pro první tah, rozhovor ale pokračuje dál.
+    expect(flat(".claude/commands/discover-project.md")).toContain("covers only the first turn");
+  });
+
+  it("keeps the reviewer read-only and unfiltered", () => {
+    const file = ".claude/agents/nextjs-app-reviewer.md";
+    const tools = meta(file).tools.split(",").map((tool) => tool.trim());
+    expect(tools.sort()).toEqual(["Glob", "Grep", "Read"]);
+    const skill = meta(file).skills;
+    expect(existsSync(path.join(workspaceRoot, `.claude/skills/${skill}/SKILL.md`)), skill).toBe(true);
+    expect(flat(file)).toContain("including the ones you are unsure about");
+    expect(readProjectFile(file)).not.toMatch(/confidence\s*[≥>]|Only report/i);
+  });
+
+  it("delegates only large tasks and reviews only class C and API changes", () => {
+    const text = flat(".claude/commands/work-task.md");
+    expect(text).toContain("Do it yourself unless \"Delegate\" below applies");
+    expect(text).toContain("Class C, or any change under `src/app/api` or to authorization");
+    expect(text).toContain("subagent_type: nextjs-app-reviewer");
+    expect(text).toContain("run the full set once");
+    expect(flat(".claude/agents/task-executor.md")).toContain("not the full test suite");
+  });
+
+  it("asks for one full run of the checks, in every place that mentions them", () => {
+    const agents = flat("AGENTS.md");
+    expect(agents).toContain("once, when the change is finished");
+    expect(agents).not.toContain("After every non-trivial change run");
+    expect(flat("CONVENTIONS.md")).not.toContain("Po každé netriviální změně spusť celou sadu");
+  });
+
+  it("does not send the agent to read the whole methodology or whole records files", () => {
+    expect(flat("AGENTS.md")).not.toMatch(/follow its procedure/);
+    const skill = flat(".agents/skills/agentic-engineering/SKILL.md");
+    expect(skill).not.toMatch(/Read `AGENTS\.md`, `SPEC\.md`/);
+    for (const command of ["/discover-project", "/plan-increment", "/work-task", "/accept-task"]) {
+      expect(skill, command).toContain(command);
+    }
+  });
+
+  it("looks for the Next.js proxy file in the authorization review", () => {
+    expect(readProjectFile(".agents/skills/nextjs-api-authz-review/SKILL.md")).toContain("`proxy.ts`");
   });
 });

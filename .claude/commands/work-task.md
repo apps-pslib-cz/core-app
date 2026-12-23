@@ -1,14 +1,12 @@
 ---
-description: Execute one planned task T-N on its own branch with real verification; routes routine work to a cheaper model
+description: Execute one planned task T-N on its own branch with real verification; delegates only large routine work to a cheaper model
 argument-hint: '[T-N]'
 ---
 
 # Work task
 
-Orchestrator step. It runs on the session model; implementation of routine
-tasks is delegated by the task's `Model:` field (see `AGENTS.md`,
-"Model tiers and language"). Verification and evidence are **always** done here,
-never taken from the delegate's report.
+Runs on the session model, which normally does the task itself. Evidence comes
+from checks run here, never from a delegate's report.
 
 ## Language
 
@@ -16,7 +14,7 @@ Talk to the human in **Czech**. Task evidence and handover are Czech.
 Working notes go to `AGENT-NOTES.md` in English. Invocation argument:
 `$ARGUMENTS`.
 
-## Load first (actually open these files)
+## Load first
 
 Read records through `scripts/records.mjs` (one line per record, or one record by
 ID) and open a whole records file only to write into it. Without a shell, open
@@ -43,30 +41,37 @@ uncommitted changes (ask - do not carry them over).
 
 ## Execute
 
-1. Branch: `git switch -c task/T-N-short-name` from the main branch.
-2. Set `Stav: [~]` in `TASKS.md`.
-3. Implement by the `Model:` field:
-   - `lehky` / `stredni` and risk A/B: delegate to the `task-executor`
-     subagent (Agent tool, `subagent_type: task-executor`, pass
-     `model: haiku` for `lehky`, `model: sonnet` for `stredni`) using the
-     handoff template below.
-   - `silny`, risk C/D, or anything ambiguous: do it yourself. For C/D present
-     the plan first and wait for approval.
-4. Review the delegate's `git diff` line by line. Reject anything outside
-   scope. Max two delegate rounds, then do it yourself or stop and report.
-5. Run the checks yourself: `npx tsc --noEmit -p .`, `npx vitest run`,
-   `npm run lint`, `npm run agent:skills:check` when skills changed, plus the
-   live check for API/UI changes from `AGENTS.md`. Never report an unrun
-   check as passed.
+1. Tell the human in one or two sentences what you are going to do. For class
+   C/D present the plan and wait for approval. Later give a short update only
+   when a major part starts, the plan changes or something slow is launched.
+2. Branch `git switch -c task/T-N-short-name` from the main branch and set
+   `Stav: [~]` in `TASKS.md`.
+3. Implement. Do it yourself unless "Delegate" below applies. While working,
+   run only the check that covers what you just changed (one test file, a
+   typecheck).
+4. Class C, or any change under `src/app/api` or to authorization: get an
+   independent review, see "Review" below.
+5. When the change is finished, run the full set once: `npx tsc --noEmit -p .`,
+   `npx vitest run`, `npm run lint`, `npm run agent:skills:check` when skills
+   changed, plus the live check for API/UI changes from `AGENTS.md`. Repeat a
+   check only if it failed or something it covers changed since. Never report
+   an unrun check as passed.
 6. Evidence: replace the task record by the short done form
    (`Hotovo (RRRR-MM-DD): ...` what, "Ve větvi `task/T-N-slug`", which
-   commands, results, **not verified**) and `Stav: [x]`. A requirement of human acceptance keeps it `[~]`.
+   commands, results, **not verified**) and `Stav: [x]`. A requirement of human
+   acceptance keeps it `[~]`.
 7. Run `node scripts/records.mjs check`; it must end with `PASS`.
 8. Commit on the task branch in logical steps (`TASKS.md` together with
    `LOGS.md`). Never commit to main, never push, never merge without the
    human's explicit yes.
 
-Handoff template for the delegate (fill every line):
+## Delegate
+
+Delegate only a class A/B task that is both large (many files, repetitive) and
+self-contained enough to hand over in writing. Handing over a small task costs
+more than doing it. Use one `task-executor` (Agent tool,
+`subagent_type: task-executor`, `model: haiku` for `lehky`, `model: sonnet` for
+`stredni`) and fill every line:
 
 ```text
 Goal:
@@ -74,9 +79,29 @@ Task record (T-N) and AC:
 Files you may change:
 Files you must not touch: TASKS.md, SPEC.md, DECISIONS.md, AGENTS.md, .claude/, tests you are not asked to change
 Pattern to follow (file or skill):
-Checks to run and expected result:
-Stop and report when: unclear scope, 2 failed attempts, anything needing a decision
+Targeted check to run and expected result:
+Stop and report when: a decision of class C/D is needed, 2 failed attempts
 ```
+
+Read the resulting diff and reject anything outside the scope. After two
+unsuccessful rounds finish it yourself or stop and report. The full set in
+step 5 is run by you, not by the delegate.
+
+## Review
+
+The reviewer has no shell, so give it the diff as a file (`logs/` is ignored by
+git). New files must be known to git to appear in it:
+
+```text
+git add -N .
+git diff --merge-base <main> --output=logs/review-T-N.diff
+```
+
+Call `subagent_type: nextjs-app-reviewer` with the path of that file, the `T-N`
+and the `AC-N`. It reports everything it finds; you decide. Confirm each
+finding in the code, fix the ones that affect correctness, security or an
+`AC-N`, and list the rest in the handover. Delete the diff file. One round is
+enough unless a fix changed the authorization logic.
 
 ## Scope changes
 
@@ -93,5 +118,5 @@ evidence, a decision or an approval.
 ## Handover (Czech)
 
 Follow "Output" in `AGENTS.md`: what changed, how it was verified (exact
-commands), what is not verified, branch name and `git log --oneline`, and ask
-for review. Do not start the next task.
+commands), what is not verified, review findings left open, branch name and
+`git log --oneline`, and ask for review. Do not start the next task.

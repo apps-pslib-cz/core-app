@@ -33,6 +33,7 @@ hlídá, že není zastaralý. Jednotlivý záznam vypíše
 | D-14 | Příkazy pro Copilot jako tenké obaly | 2026-11-05 |
 | D-15 | AGENTS.md anglicky | 2026-11-05 |
 | D-16 | Evidence se čte po záznamech; z kitu se přebírá nástroj záznamů, akceptace a strukturované schválení | 2026-12-01 |
+| D-17 | Instrukce pro Opus 5.6 a Sonnet 5.6: méně delegování, effort, jedna plná sada testů | 2026-12-23 |
 <!-- records:index:end -->
 
 ## D-1 Role appky jsou obecný `string[]`
@@ -341,3 +342,16 @@ Schválení:
 - Revize: plán předložený v chatu 2026-12-01; implementace ve větvích `task/T-9-kontext-rozpocet` až `task/T-12-…`
 - Schválil: Michal (uživatel v chatu)
 - Datum: 2026-12-01
+
+## D-17 Instrukce pro Opus 5.6 a Sonnet 5.6: méně delegování, effort, jedna plná sada testů (2026-12-23)
+Rozhodnutí: Upravuje D-13. (1) Výchozí je, že úkol dělá model relace sám; subagentovi `task-executor` se předává jen větší, samostatně zadaný úkol třídy A/B. Pole `Model:` a mapování úrovní na `opus`, `sonnet`, `haiku` zůstávají, určují model pro případ delegování. (2) Effort se nastavuje v hlavičce tam, kde na něm záleží: `/plan-increment` a `nextjs-app-reviewer` `high`, `task-executor` `medium`. (3) Během práce se spouští jen cílená kontrola, plná sada jednou před předáním a jen hlavním agentem. (4) `nextjs-app-reviewer` volá `/work-task` jen u třídy C a u změn API nebo autorizace; reviewer nemá nástroje pro zápis ani shell a hlásí všechny nálezy se závažností a jistotou, filtruje až hlavní agent. (5) `/discover-project`, `/plan-increment` a `/accept-task` spouští jen člověk (`disable-model-invocation: true`). (6) `allowed-tools` se chápe jako předschválení, ne omezení.
+
+Důvod: Doporučení Anthropicu k modelům řady 5.6 a dokumentace Claude Code (ověřeno 2026-12-23). Novější modely si práci kontrolují samy, takže opakované plné sady a dvojí kontrola stojí čas bez přínosu; předání malého úkolu subagentovi stojí víc než jeho provedení. Sonnet 5.6 má výchozí effort `medium` (Sonnet 5.5 měl `high`), proto se uvádí výslovně. Filtr „hlas jen závažné“ bere model doslova a nálezy ztrácí. `model` a `effort` v hlavičce příkazu platí jen pro tah, ve kterém byl spuštěn, takže vícekolový `/discover-project` potřebuje silný model nastavený v celé relaci. `allowed-tools` jen předem povoluje, ostatní nástroje zůstávají dostupné; tvrzení v poznámkách k T-11 bylo mylné.
+
+Důsledek: Třídy rizika, druhy souhlasu, větve a zákazy v `.claude/settings.json` se nemění. Hodnoty effortu jsou výchozí odhad podle dokumentace, na tomto projektu nezměřený. Zákaz úprav kódu v analytických příkazech drží text, ne nástroj. Vyžaduje Claude Code 2.1.354 nebo novější. Přenos do odvozených repozitářů až po vyzkoušení (T-13).
+
+Schválení:
+- Rozsah: T-14 až T-16 podle návrhu v chatu, včetně menšího delegování a volání reviewera jen u třídy C a změn API; bez merge do hlavní větve a bez přenosu do odvozených repozitářů
+- Revize: návrh předložený v chatu 2026-12-23; implementace ve větvích `task/T-14-prikazy-a-agenti` až `task/T-16-evidence-a-metodika`
+- Schválil: Michal (uživatel v chatu)
+- Datum: 2026-12-23

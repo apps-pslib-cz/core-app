@@ -27,3 +27,11 @@ This is an audit trail of observed task status changes, not approval or evidence
 | 2026-12-01T23:00:45.619Z | T-10 | ready | done | manual |
 | 2026-12-01T23:03:11.435Z | T-11 | ready | done | manual |
 | 2026-12-01T23:06:08.486Z | T-12 | ready | done | manual |
+| 2026-12-23T21:09:09.005Z | T-14 | new | in-progress | manual |
+| 2026-12-23T21:09:09.005Z | T-15 | new | ready | manual |
+| 2026-12-23T21:09:09.005Z | T-16 | new | ready | manual |
+| 2026-12-23T21:10:02.398Z | T-14 | in-progress | done | manual |
+| 2026-12-23T21:10:02.467Z | T-15 | ready | in-progress | manual |
+| 2026-12-23T21:10:38.250Z | T-15 | in-progress | done | manual |
+| 2026-12-23T21:10:38.338Z | T-16 | ready | in-progress | manual |
+| 2026-12-23T21:11:18.106Z | T-16 | ready | done | manual |
