@@ -161,7 +161,7 @@ nejsou součástí tohoto souboru, patří do nového `SPEC.md`.
 - [x] AC-29: `nextjs-app-reviewer` nemá nástroje pro zápis ani shell, hlásí
   nálezy bez prahu jistoty a `/work-task` ho volá jen u třídy C a změn API
   nebo autorizace (`tests/unit/agentDocs.test.ts`, D-17).
-- [ ] AC-30: Plná sada testů se podle `AGENTS.md`, `CONVENTIONS.md` a příkazů
+- [x] AC-30: Plná sada testů se podle `AGENTS.md`, `CONVENTIONS.md` a příkazů
   spouští jednou před předáním; `AGENTS.md` neposílá číst celou metodiku
   (`tests/unit/agentDocs.test.ts`, D-17).
 - [ ] AC-31: Limity bajtů vstupních příkazů odpovídají měření po T-15 a

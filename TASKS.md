@@ -77,14 +77,8 @@ Hotovo (2026-12-23): IDEA-011, AC-28, AC-29, D-17. Ve větvi `task/T-14-prikazy-
 Stav: [x] hotovo
 
 ## T-15
-- nazev: Kratší AGENTS.md, CONVENTIONS.md a opravené skilly
-Cíl: Pravidlo jedné plné sady testů je na jednom místě, `AGENTS.md` neposílá číst celou metodiku a skilly si neodporují (IDEA-011).
-Splňuje: AC-30
-Závisí na: T-14
-Riziko: B
-Model: silny
-Hotovo, když: `npx vitest run`, `npm run agent:skills:check` a `node scripts/records.mjs check` projdou a `npm run agent:context` ukáže menší `AGENTS.md`.
-Stav: [~]
+Hotovo (2026-12-23): IDEA-011, AC-30, D-17. Ve větvi `task/T-15-kratsi-instrukce` (z T-14). `AGENTS.md` 11 386 → 11 100 B: během práce cílená kontrola, plná sada jednou před předáním; metodika je označená jako text pro lidi, ne povinná četba; delegování a review podle D-17; pravidlo o rozsahu a dotazech. `CONVENTIONS.md` srovnán se stejným pravidlem o testech. Skill `agentic-engineering` zkrácen na nástrojově neutrální postup bez kopií z `AGENTS.md`, už neposílá číst celý `SPEC.md` a zná `/accept-task`. `nextjs-api-authz-review` hledá i `proxy.ts` (Next.js 16), dřív jen `middleware.ts`. Zrcadlo přes `npm run agent:skills:sync`, doplněn `README.md`. Ověřeno na Linuxové kopii: `npx vitest run` (145 testů), `npx tsc --noEmit -p .`, `npm run lint`, `npm run agent:skills:check`, `node scripts/records.mjs check` (PASS); mutací pravidla o jedné sadě ověřeno, že test selže. Neověřeno: vliv na chování modelu a spotřebu tokenů (IDEA-008).
+Stav: [x] hotovo
 
 ## T-16
 - nazev: Metodika 4.3 a limity velikosti
