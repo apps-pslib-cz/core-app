@@ -321,7 +321,7 @@ describe("accept-task and the structured approval (D-16)", () => {
     for (const phrase of [
       "never yours",
       "Silence, \"pokračuj\", approving a tool prompt or green tests is not acceptance",
-      "**STOP and wait.**",
+      "End your turn here and wait for the answer.",
       "přijmout s výhradou",
       "vrátit k dopracování",
       "Akceptace (RRRR-MM-DD): přijato, schválil",
@@ -337,5 +337,46 @@ describe("accept-task and the structured approval (D-16)", () => {
     expect(agents).toContain("`/accept-task T-N | prirustek`");
     for (const field of ["`Rozsah`", "`Revize`", "`Schválil`", "`Datum`"]) expect(agents, field).toContain(field);
     expect(agents.split("\n").length).toBeLessThan(200);
+  });
+});
+
+describe("instructions for the 5.6 models (D-17)", () => {
+  const meta = (file: string): Record<string, string> => {
+    const block = /^---\n([\s\S]*?)\n---\n/.exec(readProjectFile(file))?.[1] ?? "";
+    return Object.fromEntries([...block.matchAll(/^([a-z-]+):\s*(.*)$/gm)].map((m) => [m[1], m[2].trim()]));
+  };
+  const flat = (file: string) => readProjectFile(file).replace(/\s+/g, " ");
+
+  it("sets effort explicitly where the default is not wanted", () => {
+    expect(meta(".claude/commands/plan-increment.md").effort).toBe("high");
+    expect(meta(".claude/agents/nextjs-app-reviewer.md").effort).toBe("high");
+    expect(meta(".claude/agents/task-executor.md").effort).toBe("medium");
+  });
+
+  it("lets only the human start the analysis and acceptance commands", () => {
+    for (const name of ["discover-project", "plan-increment", "accept-task"]) {
+      expect(meta(`.claude/commands/${name}.md`)["disable-model-invocation"], name).toBe("true");
+    }
+    // Hlavička `model:` platí jen pro první tah, rozhovor ale pokračuje dál.
+    expect(flat(".claude/commands/discover-project.md")).toContain("covers only the first turn");
+  });
+
+  it("keeps the reviewer read-only and unfiltered", () => {
+    const file = ".claude/agents/nextjs-app-reviewer.md";
+    const tools = meta(file).tools.split(",").map((tool) => tool.trim());
+    expect(tools.sort()).toEqual(["Glob", "Grep", "Read"]);
+    const skill = meta(file).skills;
+    expect(existsSync(path.join(workspaceRoot, `.claude/skills/${skill}/SKILL.md`)), skill).toBe(true);
+    expect(flat(file)).toContain("including the ones you are unsure about");
+    expect(readProjectFile(file)).not.toMatch(/confidence\s*[≥>]|Only report/i);
+  });
+
+  it("delegates only large tasks and reviews only class C and API changes", () => {
+    const text = flat(".claude/commands/work-task.md");
+    expect(text).toContain("Do it yourself unless \"Delegate\" below applies");
+    expect(text).toContain("Class C, or any change under `src/app/api` or to authorization");
+    expect(text).toContain("subagent_type: nextjs-app-reviewer");
+    expect(text).toContain("run the full set once");
+    expect(flat(".claude/agents/task-executor.md")).toContain("not the full test suite");
   });
 });

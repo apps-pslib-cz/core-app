@@ -2,13 +2,15 @@
 description: Turn an approved scope into decisions (D-N) and small tasks (T-N) with risk class and model tier
 argument-hint: '[D-N of the scope approval | current]'
 model: opus
+effort: high
+disable-model-invocation: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Bash(node scripts/records.mjs overview:*), Bash(node scripts/records.mjs show:*), Bash(node scripts/records.mjs check:*)
 ---
 
 # Plan increment
 
-Analysis step: run it on the strong model tier. The quality of this plan
-decides whether cheaper models can safely do the routine work later.
+Analysis step for the strong model tier. A good plan is what lets a task be
+done in one pass, by this model or a cheaper one.
 
 ## Language
 
@@ -16,7 +18,7 @@ Talk to the human in **Czech**; write project documents in Czech; IDs and
 slugs ASCII. Invocation argument: `$ARGUMENTS` (the `D-N` that approved the
 scope, or `current`).
 
-## Load first (actually open these files)
+## Load first
 
 Read records through `scripts/records.mjs` (one line per record, or one record by
 ID) and open a whole records file only to write into it. Without a shell, open
@@ -32,7 +34,7 @@ the file and read only the heading or bullet of that ID.
    headings with `grep -n '^## ' CONVENTIONS.md`) and the skills relevant to
    them (`.agents/skills/*`), so tasks name the right patterns.
 
-## Preconditions (check, do not assume)
+## Preconditions
 
 - A `D-N` with a filled `Schválení:` for exactly this scope exists.
 - No open `Q-N` that blocks those `AC-N`.
@@ -68,12 +70,15 @@ Stav: [ ]
 Rules:
 
 - One task = one reviewable change, one branch, checks that can disprove it.
+  Prefer fewer, larger tasks with a clear finish line over a chain of tiny
+  ones; split where the human would want to review or decide separately.
 - `Model:` default from risk: A -> `lehky`, B -> `stredni`, C and D ->
-  `silny`. Raise it freely; lower it only with a reason in the task.
-- A task that a cheaper model will do must be self-contained: name the files,
-  the pattern to copy (existing file or skill), what is out of scope and the
-  check that proves it. If you cannot write that, the task is too big or too
-  vague - split it or keep `Model: silny`.
+  `silny`. Raise it freely; lower it only with a reason in the task. It names
+  the model to use *if* the task is delegated; `/work-task` decides whether
+  delegating is worth it.
+- State the goal, the files or area, the pattern to copy (existing file or
+  skill), what is out of scope and the check that proves it. Leave the steps to
+  the implementer. If you cannot name the check, the task is too vague.
 - Every `AC-N` of the increment is covered by at least one task; report gaps
   instead of inventing criteria.
 - Do not mark tasks done, do not implement.
