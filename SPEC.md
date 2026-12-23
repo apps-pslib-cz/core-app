@@ -154,11 +154,11 @@ nejsou součástí tohoto souboru, patří do nového `SPEC.md`.
 - [ ] AC-27: Příkazy `records.mjs` a předschválení v `.claude/settings.json`
   fungují v běžícím Claude Code bez dotazu na čtecí příkazy (ověřuje ručně
   člověk, jako AC-19).
-- [ ] AC-28: Hlavičky příkazů a agentů odpovídají D-17: `/plan-increment` a
+- [x] AC-28: Hlavičky příkazů a agentů odpovídají D-17: `/plan-increment` a
   `nextjs-app-reviewer` mají `effort: high`, `task-executor` `medium`; příkazy
   `/discover-project`, `/plan-increment` a `/accept-task` mají
   `disable-model-invocation: true` (`tests/unit/agentDocs.test.ts`).
-- [ ] AC-29: `nextjs-app-reviewer` nemá nástroje pro zápis ani shell, hlásí
+- [x] AC-29: `nextjs-app-reviewer` nemá nástroje pro zápis ani shell, hlásí
   nálezy bez prahu jistoty a `/work-task` ho volá jen u třídy C a změn API
   nebo autorizace (`tests/unit/agentDocs.test.ts`, D-17).
 - [ ] AC-30: Plná sada testů se podle `AGENTS.md`, `CONVENTIONS.md` a příkazů

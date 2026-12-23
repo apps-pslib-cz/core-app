@@ -30,3 +30,4 @@ This is an audit trail of observed task status changes, not approval or evidence
 | 2026-12-23T21:09:09.005Z | T-14 | new | in-progress | manual |
 | 2026-12-23T21:09:09.005Z | T-15 | new | ready | manual |
 | 2026-12-23T21:09:09.005Z | T-16 | new | ready | manual |
+| 2026-12-23T21:10:02.398Z | T-14 | in-progress | done | manual |

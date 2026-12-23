@@ -73,14 +73,8 @@ Hotovo (2026-12-02): IDEA-010, AC-26, D-16. Ve větvi `task/T-12-akceptace` (z T
 Stav: [x] hotovo
 
 ## T-14
-- nazev: Příkazy a agenti pro modely 5.6
-Cíl: Příkazy v `.claude/commands` a agenti v `.claude/agents` odpovídají D-17 (IDEA-011).
-Splňuje: AC-28, AC-29
-Závisí na: –
-Riziko: B
-Model: silny
-Hotovo, když: `npx vitest run`, `npx tsc --noEmit -p .`, `npm run lint` a `node scripts/records.mjs check` projdou a testy hlídají hlavičky příkazů i agentů.
-Stav: [~]
+Hotovo (2026-12-23): IDEA-011, AC-28, AC-29, D-17. Ve větvi `task/T-14-prikazy-a-agenti`. `/plan-increment` má `effort: high`; `/discover-project`, `/plan-increment` a `/accept-task` spouští jen člověk; `/discover-project` upozorní, že `model:` platí jen pro první tah. `/work-task`: nejdřív plán jednou až dvěma větami, úkol dělá model relace, deleguje se jen velký samostatný úkol A/B, cílené kontroly během práce, plná sada jednou, review u třídy C a změn API nebo autorizace (diff se předá souborem v `logs/`). `task-executor`: `effort: medium`, drobné nejasnosti rozhodne a nahlásí, spouští jen cílenou kontrolu. `nextjs-app-reviewer` přepsán: jen `Read, Glob, Grep`, `effort: high`, vzor API bere ze skillu, hlásí vše se závažností a jistotou (dřív práh 80 a pásmo 76–90 si odporovaly). Ověřeno na Linuxové kopii: `npx vitest run` (142 testů), `npx tsc --noEmit -p .`, `npm run lint`, `node scripts/records.mjs check` (PASS); příkaz pro diff vyzkoušen i s novým souborem; čtyřmi mutacemi (shell u reviewera, chybějící `disable-model-invocation`, jiný effort, výchozí delegování) ověřeno, že testy selžou. Neověřeno: chování v běžícím Claude Code (AC-19, AC-32), vhodnost hodnot effortu, Copilot.
+Stav: [x] hotovo
 
 ## T-15
 - nazev: Kratší AGENTS.md, CONVENTIONS.md a opravené skilly
