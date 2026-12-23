@@ -56,3 +56,9 @@ Rules:
 - A verified task waiting for the human is `Stav: [~]` plus the `Hotovo (date)` text; `records.mjs overview` shows it as `akceptace`. Returning it means rewriting to the open form (`- nazev:`, `Hotovo, když:`), otherwise `check` fails.
 - Structured `Schválení:` (bullets Rozsah, Revize, Schválil, Datum) is required from D-16; D-1 to D-15 stay free text (`LAST_FREE_TEXT_APPROVAL` in `scripts/records.mjs`).
 - Mutation testing the docs tests (change one sentence, expect a failure) caught a stale "no terminal" line in the Copilot wrappers.
+
+## 2026-12-23 T-16 claude-code
+- Corrects T-11: `allowed-tools` in a command only pre-approves tools, it restricts nothing (Claude Code docs, skills page, checked 2026-12-23). The test on it guards what runs without a prompt. A subagent's `tools` field does restrict.
+- `model:` and `effort:` in a command last for the turn that starts it; a multi-turn command needs the session model set (`/model`).
+- `git add -N .` + `git diff --merge-base main --output=logs/x.diff` gives a shell-less reviewer committed, uncommitted and new files in one diff.
+- `node_modules` installed on Windows does not run Vitest in a Linux VM (native binding); clone to a scratch folder and `npm install` there.

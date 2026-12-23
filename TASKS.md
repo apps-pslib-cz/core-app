@@ -81,11 +81,5 @@ Hotovo (2026-12-23): IDEA-011, AC-30, D-17. Ve větvi `task/T-15-kratsi-instrukc
 Stav: [x] hotovo
 
 ## T-16
-- nazev: Metodika 4.3 a limity velikosti
-Cíl: Metodika, poznámky agentů a limity v testech odpovídají D-17 (IDEA-011).
-Splňuje: AC-31
-Závisí na: T-15
-Riziko: B
-Model: silny
-Hotovo, když: `npx vitest run` a `node scripts/records.mjs check` projdou s limity sníženými podle nového měření.
-Stav: [ ]
+Hotovo (2026-12-23): IDEA-011, AC-31, D-17. Ve větvi `task/T-16-evidence-a-metodika` (z T-15). Metodika 4.3: effort vedle modelu, drobné úkoly se nedelegují, cílená kontrola a jedna plná sada, review hlásí vše se závažností a jistotou, postup po vydání nového modelu, příloha A pro Claude Code 2.1.354. `AGENT-NOTES.md` opravuje mylnou poznámku z T-11 o `allowed-tools`, komentáře v testech upřesněny. Měření před T-14 → po T-16: vždy načtené 11 397 → 11 111 B, `/discover-project` 35 084 → 36 285 B, `/plan-increment` 28 635 → 29 217 B, `/work-task` 22 654 → 23 397 B, `/accept-task` 24 703 → 24 925 B; příkazy tedy nečtou méně, roste `SPEC.md`, přehled záznamů a text `/work-task`. Limity: nový pro vždy načtené soubory (11 500 B), `/accept-task` 27 000 → 26 000 B, ostatní beze změny. Ověřeno na Linuxové kopii: `npx vitest run` (145 testů), `npx tsc --noEmit -p .`, `npm run lint`, `npm run agent:skills:check`, `node scripts/records.mjs check` (PASS). Neověřeno: AC-32 v běžícím Claude Code, úspora v tokenech (IDEA-008), běh testů na Windows.
+Stav: [x] hotovo

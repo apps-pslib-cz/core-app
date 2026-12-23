@@ -208,7 +208,7 @@ describe("entry commands, model tiers and agent notes (D-13)", () => {
         expect(tools).toEqual(expect.arrayContaining(["agent", "execute", "edit"]));
         expect(prompt).toContain("runSubagent");
       } else {
-        // Analytické postupy nemají shell (stejně jako allowed-tools u Claude příkazu).
+        // Analytické postupy nemají v Copilotu shell (pole tools tu nástroje omezuje).
         expect(tools).not.toContain("execute");
         expect(tools).not.toContain("agent");
       }
@@ -266,7 +266,9 @@ describe("records tool in the entry workflows (D-16)", () => {
     "Bash(node scripts/records.mjs check:*)",
   ];
 
-  it("lets the analysis commands run only the read-only records commands", () => {
+  // `allowed-tools` jen předem povoluje, nic nezakazuje (D-17): test hlídá, co
+  // analytický příkaz spustí bez dotazu, ne co smí spustit vůbec.
+  it("pre-approves only the read-only records commands for the analysis commands", () => {
     for (const name of ["discover-project", "plan-increment"]) {
       const block = /^---\n([\s\S]*?)\n---\n/.exec(readProjectFile(`.claude/commands/${name}.md`))?.[1] ?? "";
       const tools = (/^allowed-tools:\s*(.*)$/m.exec(block)?.[1] ?? "").split(/,\s*(?![^()]*\))/);

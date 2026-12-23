@@ -2,7 +2,7 @@
 
 **Metodika řízeného vývoje softwaru s AI agenty pro výuku i praxi**
 
-Verze 4.2 (platná metodika této šablony a projektů z ní odvozených) · Nástroje ověřeny k 29. 9. 2026 (viz Příloha A) · Text z 5. 11. 2026
+Verze 4.3 (platná metodika této šablony a projektů z ní odvozených) · Nástroje ověřeny k 29. 9. 2026, Claude Code k 23. 12. 2026 (viz Příloha A) · Text z 23. 12. 2026
 
 ## Jak tento dokument číst
 
@@ -404,20 +404,24 @@ Následující postup je výchozí pro netriviální úkol. U drobných změn je
 1. **Zadání, riziko a specifikace.** Urči, co se má změnit a co ne, a zvol třídu rizika (kapitola 6). Nech agenta, ať tě vyzpovídá, a společně sestavte `SPEC.md`. Člověk ji schvaluje. Než agent začne, shrne vlastními slovy, co pochopil (kapitola 9).
 2. **Plán** (jen u netriviální změny). Agent zkoumá a navrhuje, aniž by cokoli měnil; člověk plán upraví a schválí (`PLAN.md`).
 3. **Rozpad na úkoly** (`TASKS.md`). Malé kroky, každý s ověřitelnou podmínkou hotovo.
-4. **Implementace po úkolech, každý ve své větvi.** Agent pracující na úkolu samostatně založí z aktuální hlavní větve větev úkolu (např. `task/T-3-validace-terminu`) a commituje do ní po logických krocích. Po každém úkolu se spustí kontrola. Agent předkládá **důkaz** (výstup testů, spuštěný příkaz), ne pouhé tvrzení, že je hotovo. Rozsah se nerozšiřuje automaticky: agent rozšíření navrhne a člověk rozhodne.
-5. **Review v čerstvém kontextu.** Druhá relace nebo jiný agent dostane jen diff a kritéria (`SPEC.md`, `PLAN.md`), ne historii úvah, a hledá rozpory s požadavky. Agent, který kód napsal, je špatným recenzentem vlastní práce. Recenzent zaměřený na hledání chyb nějaké vždy najde, proto ho instruuj, ať hlásí jen to, co ovlivňuje správnost nebo splnění požadavků; jinak roste nadbytečná složitost.
+4. **Implementace po úkolech, každý ve své větvi.** Agent pracující na úkolu samostatně založí z aktuální hlavní větve větev úkolu (např. `task/T-3-validace-terminu`) a commituje do ní po logických krocích. Během práce stačí cílená kontrola měněné části, celá sada se spustí jednou, když je úkol hotový. Agent předkládá **důkaz** (výstup testů, spuštěný příkaz), ne pouhé tvrzení, že je hotovo. Rozsah se nerozšiřuje automaticky: agent rozšíření navrhne a člověk rozhodne.
+5. **Review v čerstvém kontextu.** Druhá relace nebo jiný agent dostane jen diff a kritéria (`SPEC.md`, `PLAN.md`), ne historii úvah, a hledá rozpory s požadavky. Agent, který kód napsal, je špatným recenzentem vlastní práce. Recenzent zaměřený na hledání chyb nějaké vždy najde, proto ho instruuj, ať hlásí jen to, co ovlivňuje správnost nebo splnění požadavků, ne styl; jinak roste nadbytečná složitost. V těchto mezích ať nahlásí všechno, i to, čím si není jistý, a uvede závažnost a jistotu. Pokyn „hlas jen závažné chyby“ berou novější modely doslova a nález zamlčí; třídit má až ten, kdo review zadal. Samostatné review má svou cenu, vyplatí se hlavně u rizikových změn (autorizace, API, třída C).
 6. **Lidské review diffu a porozumění** (kapitola 9). Kontrolní seznam níže.
 7. **Zápis a předání.** Aktualizuj `SPEC.md` a `TASKS.md`, zapiš rozhodnutí do `DECISIONS.md`, smaž `PLAN.md`, napiš popis změny s důkazy (4.8) a commit s popisem do větve úkolu.
 8. **Začlenění.** Větev se slučuje do hlavní větve až po úspěšných kontrolách a souhlasu člověka, který ji zkontroloval. Agent buď sloučí sám na výslovný pokyn, nebo člověka vyzve a uvede přesné příkazy; po sloučení se kontroly spustí znovu a větev se smaže. V týmu stejnou roli hraje pull request.
 
 ### Úroveň modelu podle úkolu a jazyk
 
-Není důvod používat nejschopnější model na každý krok. Analýza (co přesně se má vyrobit, jaká jsou rizika, jak práci rozdělit) a review vyžadují úsudek; provedení malého, přesně zadaného úkolu podle vzoru vyžaduje hlavně pečlivost. Praktické pravidlo: **silný model plánuje a kontroluje, levnější model provádí rutinu.** Funguje za těchto podmínek:
+Není důvod používat nejschopnější model na každý krok. Analýza (co přesně se má vyrobit, jaká jsou rizika, jak práci rozdělit) a review vyžadují úsudek; provedení malého, přesně zadaného úkolu podle vzoru vyžaduje hlavně pečlivost. Praktické pravidlo: **silný model plánuje a kontroluje, větší rutinní úkol lze předat levnějšímu.** Drobný úkol se nepředává: pomocný agent si musí znovu sestavit kontext a předání stojí víc než provedení. Delegování funguje za těchto podmínek:
 
 - Úroveň se určuje při plánování a zapisuje se k úkolu. Výchozí hodnota vychází ze třídy rizika: nízké riziko lehký model, běžné střední, vyšší a kritické silný.
 - Úkol pro levnější model musí být samostatný: uvádí soubory, vzor, který se má následovat, hranice a kontrolu, která by chybu odhalila. Nelze-li to napsat, je úkol příliš velký nebo nejasný a patří silnému modelu.
-- Zpráva delegovaného agenta je tvrzení, ne důkaz. Diff a kontroly znovu ověřuje ten, kdo úkol zadal.
+- Zpráva delegovaného agenta je tvrzení, ne důkaz. Diff čte a celou sadu kontrol spouští ten, kdo úkol zadal; delegovaný agent spouští jen cílenou kontrolu, aby se neplatilo dvakrát.
 - Úspora se nepředpokládá, ale měří (spotřeba tokenů, počet oprav po review). Špatně zadaný úkol zdraží celek víc, než ušetří levnější model.
+
+**Effort (hloubka přemýšlení).** Vedle modelu se volí i to, jak důkladně má přemýšlet. Pro běžný úkol s jasným rozsahem stačí střední úroveň; vyšší patří k plánování, review a hledání chyb v cizím kódu, nižší k rychlým drobnostem, které člověk hned kontroluje. Stejně pojmenovaná úroveň neznamená u různých modelů totéž, po výměně modelu ji proto znovu vyzkoušej. Fráze jako „přemýšlej důkladně“ nebo důraz velkými písmeny effort nenahradí.
+
+**Po vydání nového modelu** projdi instrukce a hlavně ubírej: pokyny, které obcházely slabiny staršího modelu (opakované připomínání, ať se vše ověří, přehnaný důraz, rozepsané kroky), u novějšího často jen zdržují. Přidávej jen tam, kde se nežádoucí chování opravdu objeví.
 
 **Jazyk.** Agent komunikuje s člověkem v jeho jazyce. Instrukce pro agenta a jeho pracovní poznámky mohou být anglicky: bývají kratší a přesnější a spotřebují méně tokenů. To, z čeho se posuzuje podíl člověka a AI (rozhodnutí, důkazy, předání), zůstává v jazyce člověka a musí být dohledatelné. Pracovní poznámky agentů nejsou důkaz ani rozhodnutí.
 
@@ -782,8 +786,8 @@ použitím v jiné verzi IDE nebo prohlížeči je ověř.
 | **Oprávnění a vynucení** | Zákazy a schvalování oprávnění, hooky (např. blokování akce nebo ukončení práce, dokud kontrola neprojde). | Hooks (viz dokumentace Copilotu). | Hooks a oprávnění (viz dokumentace Codexu). |
 | **Projektové hooky** | `.claude/settings.json`, událost `FileChanged` pro `TASKS.md`. | `.github/hooks/*.json`; ve VS Code je hook rozhraní ve Preview. | `.codex/hooks.json` nebo `.codex/config.toml`; projektové hooky vyžadují kontrolu a důvěru uživatele. |
 | **Ověření, že se soubor načetl** | `/context` (seznam „Memory files“) nebo `/memory`. | V Copilot Chat na GitHub.com je soubor uveden v referencích odpovědi. | `codex --ask-for-approval never "Summarize the current instructions."` |
-| **Vstupní příkazy a výběr modelu** | Příkazy `.claude/commands/*.md` (pole `model`, `allowed-tools`); subagenti `.claude/agents/*.md` s polem `model` (`opus`, `sonnet`, `haiku`), model lze přepsat i při volání subagenta. | Prompt files `.github/prompts/*.prompt.md` (pole `agent`, `tools`, `model`); custom agenti `.github/agents/*.agent.md` a ve VS Code i `.claude/agents`; subagenti přes `runSubagent`. | Viz dokumentace Codexu. |
-| **Časté pasti** | `CLAUDE.md` tiše přebíjí `AGENTS.md`. Řešení: `CLAUDE.md` s řádkem `@AGENTS.md`. Import se načte hned při startu. Symbolický odkaz `CLAUDE.md` → `AGENTS.md` na Windows nespolehlivý; použij import. | Code review čte instrukce z větve s pull requestem, ne z hlavní větve. | `AGENTS.override.md` tiše přebíjí `AGENTS.md`. Prázdné soubory se přeskakují. Po dosažení stropu se instrukce oříznou. |
+| **Vstupní příkazy a výběr modelu** | Příkazy `.claude/commands/*.md` (starší podoba skills, dál funkční); subagenti `.claude/agents/*.md`. Obojí má pole `model` (`opus`, `sonnet`, `haiku`, `fable`) a `effort` (`low` až `max`), model i effort lze přepsat i při volání subagenta. Modely Opus 5.6 a Sonnet 5.6 vyžadují verzi 2.1.354 a mají výchozí effort `medium`. | Prompt files `.github/prompts/*.prompt.md` (pole `agent`, `tools`, `model`); custom agenti `.github/agents/*.agent.md` a ve VS Code i `.claude/agents`; subagenti přes `runSubagent`. | Viz dokumentace Codexu. |
+| **Časté pasti** | `model` a `effort` v hlavičce příkazu platí jen pro tah, ve kterém byl spuštěn. `allowed-tools` jen předem povoluje, nic nezakazuje; u subagenta naopak pole `tools` nástroje omezuje. Příkaz může Claude spustit i sám, zabrání tomu `disable-model-invocation: true`. `CLAUDE.md` tiše přebíjí `AGENTS.md`. Řešení: `CLAUDE.md` s řádkem `@AGENTS.md`. Import se načte hned při startu. Symbolický odkaz `CLAUDE.md` → `AGENTS.md` na Windows nespolehlivý; použij import. | Code review čte instrukce z větve s pull requestem, ne z hlavní větve. | `AGENTS.override.md` tiše přebíjí `AGENTS.md`. Prázdné soubory se přeskakují. Po dosažení stropu se instrukce oříznou. |
 
 ### Doporučení pro třídu se smíšenými nástroji
 
@@ -800,10 +804,12 @@ použitím v jiné verzi IDE nebo prohlížeči je ověř.
 
 ## Příloha B: Zdroje, inspirace a historie verzí
 
-### Oficiální zdroje (ověřeno 29. 9. 2026)
+### Oficiální zdroje (ověřeno 29. 9. 2026, položky k modelům 5.6 dne 23. 12. 2026)
 
 - [Claude Code: How Claude remembers your project](https://code.claude.com/docs/en/memory)
 - [Claude Code: Best practices](https://code.claude.com/docs/en/best-practices)
+- [Claude Code: Skills](https://code.claude.com/docs/en/skills), [Subagents](https://code.claude.com/docs/en/sub-agents) a [Model configuration](https://code.claude.com/docs/en/model-config)
+- [Anthropic: Prompting Claude Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6) a [Prompting Claude Sonnet 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6)
 - [agents.md (otevřený formát)](https://agents.md)
 - [OpenAI Codex: Custom instructions with AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
 - [GitHub Docs: Adding repository custom instructions for Copilot](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions)
@@ -850,3 +856,4 @@ Všechny tři zdroje se shodují na dvouvrstvé struktuře: krátký trvalý kon
 - **4.0** – sloučení verze 2.0 a vybraných částí revize 3; přidán popis změny s důkazy jako způsob, jak nezvyšovat počet souborů; hodnocení přepracováno s ohledem na praxi (rubrika s úrovněmi, důraz na obhajobu); příklad rozšířen o popis změny a nález při review.
 - **4.1** – práce ve větvi úkolu se slučováním do hlavní větve až po souhlasu člověka (kapitoly 6 a 7); chování stavového logu při přepínání a slučování větví (4.5); dokument je metodikou šablony, ze které vznikají další projekty, a neodkazuje na konkrétní předchozí projekt.
 - **4.2** – úroveň modelu podle úkolu (silný plánuje a kontroluje, levnější provádí rutinu), jazyk instrukcí a poznámek agentů, rozlišení druhů souhlasu a stavů implementováno / ověřeno / akceptováno; vstupní příkazy a výběr modelu v příloze A.
+- **4.3** – effort jako druhá volba vedle modelu; drobné úkoly se nedelegují; cílená kontrola během práce a jedna plná sada na konci; review hlásí vše se závažností a jistotou; postup po vydání nového modelu; příloha A pro Claude Code 2.1.354 (D-17).

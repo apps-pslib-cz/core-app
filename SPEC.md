@@ -164,7 +164,7 @@ nejsou součástí tohoto souboru, patří do nového `SPEC.md`.
 - [x] AC-30: Plná sada testů se podle `AGENTS.md`, `CONVENTIONS.md` a příkazů
   spouští jednou před předáním; `AGENTS.md` neposílá číst celou metodiku
   (`tests/unit/agentDocs.test.ts`, D-17).
-- [ ] AC-31: Limity bajtů vstupních příkazů odpovídají měření po T-15 a
+- [x] AC-31: Limity bajtů vstupních příkazů odpovídají měření po T-15 a
   metodika 4.3 popisuje effort, delegování a jednu plnou sadu testů (T-16).
 - [ ] AC-32: Nové chování funguje v běžícím Claude Code 2.1.354+: Claude sám
   nespustí `/accept-task`, `/work-task` zavolá reviewera na změnu API a ten
