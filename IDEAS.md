@@ -64,3 +64,9 @@ neodvozují.
 - Navrh: Příkazy mají číst jen odkazované záznamy (`overview`, `show`) místo celých `DECISIONS.md`, `SPEC.md` a `TASKS.md`; kontrola evidence má být test, ne rada; chybí krok akceptace (`/accept-task`) a schválení má mít strukturu. Přebírá se z kolegova starter kitu bez jeho vazby na PowerShell a bez hooku při každém volání nástroje. Úsporu hlídá měřicí skript s limitem v testu. Po vyzkoušení se přenese do odvozených repozitářů (T-13, samostatně).
 - Stav: hotovo
 - Vazby: [T-9](TASKS.md#t-9)
+
+## IDEA-011
+- Nazev: Přizpůsobení instrukcí modelům Opus 5.6 a Sonnet 5.6
+- Navrh: Projít příkazy, agenty, skills a `AGENTS.md` podle doporučení Anthropicu k modelům řady 5.6: méně delegovat, nastavit effort, neopakovat plnou sadu testů, odstranit protichůdné a zbytečné pokyny a opravit chybné předpoklady o hlavičkách příkazů (`model`, `allowed-tools`).
+- Stav: rozpracováno
+- Vazby: [T-14](TASKS.md#t-14)
